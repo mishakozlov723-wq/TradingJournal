@@ -426,8 +426,8 @@ body.replay-fullscreen .autumn-leaf, body.replay-fullscreen .winter-snowflake { 
 .rpd-ls.ls-dotted { border-top-style:dotted; }
 .rps-li.is-sel .rpd-lw { background:#17181b; }
 .rps-li.is-sel .rpd-ls { border-top-color:#17181b; }
-#rpChart.is-draw, #rpChart.is-draw * { cursor:crosshair !important; }
-#rpChart.is-pan, #rpChart.is-pan * { cursor:grab !important; }
+:is(#rpChart,#rpComparePlot).is-draw, :is(#rpChart,#rpComparePlot).is-draw * { cursor:crosshair !important; }
+:is(#rpChart,#rpComparePlot).is-pan, :is(#rpChart,#rpComparePlot).is-pan * { cursor:grab !important; }
 #rpChart.is-edge, #rpChart.is-edge * { cursor:ew-resize !important; }
 
 /* ---- settings · «Позиции» tab: Long / Short switch ---- */
@@ -438,12 +438,12 @@ body.replay-fullscreen .autumn-leaf, body.replay-fullscreen .winter-snowflake { 
 .rps-segd button.is-on { background:#f2f3f5; color:#17181b; }
 
 /* ---- cursor shapes: resize arrows on handles / edges, hand over drawings ---- */
-#rpChart.pcur-ns, #rpChart.pcur-ns *, #rpChart.dcur-ns, #rpChart.dcur-ns * { cursor:ns-resize !important; }
-#rpChart.pcur-ew, #rpChart.pcur-ew *, #rpChart.dcur-ew, #rpChart.dcur-ew * { cursor:ew-resize !important; }
-#rpChart.dcur-nwse, #rpChart.dcur-nwse * { cursor:nwse-resize !important; }
-#rpChart.dcur-nesw, #rpChart.dcur-nesw * { cursor:nesw-resize !important; }
-#rpChart.dcur-grab, #rpChart.dcur-grab * { cursor:grab !important; }
-#rpChart.dcur-grabbing, #rpChart.dcur-grabbing * { cursor:grabbing !important; }
+:is(#rpChart,#rpComparePlot).pcur-ns, :is(#rpChart,#rpComparePlot).pcur-ns *, :is(#rpChart,#rpComparePlot).dcur-ns, :is(#rpChart,#rpComparePlot).dcur-ns * { cursor:ns-resize !important; }
+:is(#rpChart,#rpComparePlot).pcur-ew, :is(#rpChart,#rpComparePlot).pcur-ew *, :is(#rpChart,#rpComparePlot).dcur-ew, :is(#rpChart,#rpComparePlot).dcur-ew * { cursor:ew-resize !important; }
+:is(#rpChart,#rpComparePlot).dcur-nwse, :is(#rpChart,#rpComparePlot).dcur-nwse * { cursor:nwse-resize !important; }
+:is(#rpChart,#rpComparePlot).dcur-nesw, :is(#rpChart,#rpComparePlot).dcur-nesw * { cursor:nesw-resize !important; }
+:is(#rpChart,#rpComparePlot).dcur-grab, :is(#rpChart,#rpComparePlot).dcur-grab * { cursor:grab !important; }
+:is(#rpChart,#rpComparePlot).dcur-grabbing, :is(#rpChart,#rpComparePlot).dcur-grabbing * { cursor:grabbing !important; }
 
 /* several unfinished backtests: one card under another */
 #rpResume { display:flex; flex-direction:column; }
@@ -577,8 +577,8 @@ body.replay-fullscreen .autumn-leaf, body.replay-fullscreen .winter-snowflake { 
 
 /* Docked replay instruments: hidden panels take no chart space. */
 .rp-watch-layout{display:flex;min-width:0;min-height:0;flex:1;gap:0}.rp-watch-layout>.rp-chart-card{min-width:0}
-#rpWatch[hidden],#rpCompare[hidden]{display:none}#rpWatch{position:relative;flex:0 0 min(var(--watch-width,208px),38%);min-width:0;overflow:auto;margin-left:6px;border:1px solid var(--cardBorder);border-radius:14px;background:var(--card);color:var(--textMain);box-sizing:border-box}#rpWatch header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--cardBorder);font-size:12px}.rp-watch-divider{position:absolute;inset:0 auto 0 0;width:7px;cursor:ew-resize;touch-action:none;z-index:2}.rp-watch-divider:hover,.rp-watch-divider:focus-visible{background:#a78bfa55}#rpWatchToggle{padding:2px 7px;font-size:18px}#rpWatch.folded{flex-basis:36px}#rpWatch.folded header{justify-content:center;padding:8px 0;border:0}#rpWatch.folded :is(strong,.rp-watch-divider,#rpWatchRows){display:none}
+#rpWatch[hidden],#rpCompare[hidden]{display:none}#rpWatch{position:relative;flex:0 0 min(var(--watch-width,208px),38%);min-width:0;overflow:auto;margin-left:6px;border:1px solid var(--cardBorder);border-radius:14px;background:var(--card);color:var(--textMain);box-sizing:border-box}#rpWatch header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--cardBorder);font-size:12px}.rp-watch-divider{position:absolute;inset:0 auto 0 0;width:12px;cursor:ew-resize;touch-action:none;z-index:2}.rp-watch-divider{outline:none}.rp-watch-divider::after{content:"";position:absolute;left:3px;inset-block:5px;width:1px;background:currentColor;opacity:.13}.rp-watch-divider:is(:hover,:focus-visible,:active)::after{opacity:.38}#rpWatchToggle{padding:2px 7px;font-size:18px}#rpWatch.folded{flex-basis:36px}#rpWatch.folded header{justify-content:center;padding:8px 0;border:0}#rpWatch.folded :is(strong,.rp-watch-divider,#rpWatchRows){display:none}
 #rpWatchRows button{border:0;border-bottom:1px solid var(--cardBorder);background:transparent;color:inherit;width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;font:600 12px inherit;font-family:inherit;font-weight:600;cursor:pointer;text-align:left}#rpWatchRows i{width:8px;height:8px;border-radius:50%;background:var(--rp-color)}#rpWatchRows button:hover,#rpWatchRows button[aria-pressed=true]{background:color-mix(in srgb,var(--rp-color) 13%,transparent)}#rpWatchRows button[aria-pressed=true]{box-shadow:inset 2px 0 var(--rp-color)}
-#rpCompare,#rpComparePlot{position:absolute;inset:0}#rpCompare{z-index:4;background:var(--card)}.rp-comparing :is(#rpTrade,#rpdTools,#rpdProps,#rpLegend){visibility:hidden}.rp-comparing:has(#rpChart.is-cut) #rpCompare *{cursor:crosshair!important}
+#rpCompare,#rpComparePlot{position:absolute;inset:0}#rpCompare{z-index:4;background:var(--card)}.rp-comparing :is(#rpTrade,#rpLegend){visibility:hidden}.rp-comparing:has(#rpChart.is-cut) #rpCompare *{cursor:crosshair!important}
 
 #rpWatchCut{position:absolute;top:0;pointer-events:none;z-index:2;border-left:2px solid #2962ff;background:linear-gradient(to right,transparent var(--cut-offset),var(--cut-dim) var(--cut-offset))}#rpWatchCut[hidden]{display:none}#rpWatchCut span{position:absolute;top:100%;left:0;transform:translateX(-50%);padding:2px 5px;background:#2962ff;color:white;font:12px sans-serif;white-space:nowrap}
