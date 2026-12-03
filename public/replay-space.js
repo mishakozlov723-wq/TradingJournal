@@ -294,7 +294,7 @@
         '<button class="back-link" id="exitReplayWorkspaceBtn" type="button" style="margin:0"><span class="back-arrow" style="font-size:15px;"><svg class="tj-ui-icon" data-icon="arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></span> Back to Journal</button>'+
         '<div class="rp-title">Replay Space</div></div></div>'+
       '<div id="rpLobby" class="rp-view">'+
-        '<div id="rpResume"></div><p class="rp-pick-note">Ctrl / ⌘ + click to compare instruments. The first instrument is the trading chart.</p>'+
+        '<div id="rpResume"></div>'+
         '<div class="rp-assets" id="rpAssets"></div>'+
         '<details class="rp-tier2" id="rpTier2" hidden><summary class="rp-tier2-head"><span>Tier 2 assets</span><span class="rp-tier2-count" id="rpTier2Count"></span>'+ICON_CHEV+'</summary>'+
         '<div class="rp-assets rp-assets-t2" id="rpAssets2"></div></details>'+
@@ -629,7 +629,25 @@
     var sep=p.firstElementChild;function width(px){p.style.setProperty('--watch-width',Math.max(120,Math.min(420,px))+'px');}
     $('rpWatchToggle').onclick=function(){p.classList.toggle('folded');watchFold();};sep.onpointerdown=function(e){if(e.button!==0)return;e.preventDefault();sep.setPointerCapture(e.pointerId);};sep.onpointermove=function(e){if(sep.hasPointerCapture(e.pointerId))width(p.getBoundingClientRect().right-e.clientX);};sep.onkeydown=function(e){if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.stopPropagation();e.preventDefault();width(p.offsetWidth+(e.key==='ArrowLeft'?16:-16));};
     $('rpWatchRows').onclick=function(e){var b=e.target.closest('[data-symbol]'),s=S.sess;if(!b||!s||!s.watch||s.watch.view===b.dataset.symbol)return;if(S.rewind)setRewind(false);cancelAnim();closeMenu();cancelDraft();drEsc();s.watch.view=b.dataset.symbol;watchPaint=null;paintWatch();};
-    layer.onclick=function(e){if(!S.rewind||!watchPaint)return;var t=watchChart.timeScale().coordinateToTime(e.clientX-layer.getBoundingClientRect().left),v=watchPaint,s=S.sess;if(t==null)return;var b=lowerBound(v.bk.Tm,t);if(v.bk.Tm[b]!==t||b>=v.last)return;var i=v.bk.La[b],idx=closedIndex(activeData(s),v.d.T[i]+v.d.D[i]);if(idx<0||idx>=activeIndex(s))return;doRewind({primaryIndex:idx,b:buckets(activeData(s),S.tf).b2[idx],last:false});};
+    var preview=document.createElement('div');preview.id='rpWatchCut';preview.hidden=true;preview.setAttribute('aria-hidden','true');
+    var label=document.createElement('span');preview.appendChild(label);layer.appendChild(preview);
+    function target(e){
+      var v=watchPaint,s=S.sess;if(!S.rewind||!v||!s||!watchChart)return null;
+      var ts=watchChart.timeScale(),rect=layer.getBoundingClientRect(),x=e.clientX-rect.left;
+      if(x<0||x>=ts.width()||e.clientY-rect.top>=rect.height-ts.height())return null;
+      var t=ts.coordinateToTime(x);if(t==null)return null;
+      var b=lowerBound(v.bk.Tm,t);if(b<v.first||b>=v.last||v.bk.Tm[b]!==t)return null;
+      var i=v.bk.La[b],idx=closedIndex(activeData(s),v.d.T[i]+v.d.D[i]);if(idx<0||idx>=activeIndex(s))return null;
+      return {primaryIndex:idx,b:b,watch:true,t:t,x:ts.timeToCoordinate(t)};
+    }
+    layer.onpointermove=function(e){var tg=target(e);preview.hidden=!tg;if(!tg)return;
+      var ts=watchChart.timeScale();preview.style.left=tg.x+'px';preview.style.width=Math.max(0,ts.width()-tg.x)+'px';preview.style.bottom=ts.height()+'px';
+      preview.style.setProperty('--cut-offset',Math.max(2,ts.options().barSpacing/2)+'px');preview.style.setProperty('--cut-dim',dimColor());
+      label.hidden=S.hideDate;label.textContent='Cut: '+(isIntra(S.tf)?fmtTz(tg.t,true):fmtDate(tg.t,false));
+    };
+    layer.onpointerleave=function(){preview.hidden=true;};
+    layer.addEventListener('wheel',cancelAnim,{passive:true,capture:true});
+    layer.addEventListener('pointerdown',function(e){cancelAnim();if(!S.rewind||e.button!==0)return;e.preventDefault();e.stopPropagation();var tg=target(e);if(tg)doRewind(tg);},true);
     new ResizeObserver(function(){if(S.sess&&S.sess.watch)drPlaceBars();}).observe(card);
   }
   function watchFold(){var p=$('rpWatch'),c=p.classList.contains('folded'),b=$('rpWatchToggle');b.textContent=c?'‹':'›';b.title=c?'Show instruments':'Collapse instruments';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!c));}
@@ -1464,6 +1482,8 @@
   function setRewind(on){
     var s=S.sess; if(on&&!s) return;
     if(on&&S.dr&&S.dr.tool!=='cursor') drSetTool('cursor'); S.rewind=!!on; S.cut=null; $('rpBtnCut').classList.toggle('is-on',S.rewind); $('rpChart').classList.toggle('is-cut',S.rewind);
+    if($('rpWatchCut'))$('rpWatchCut').hidden=true;
+    if(watchChart)watchChart.applyOptions({crosshair:{vertLine:{visible:!S.rewind,labelVisible:!S.rewind}}});
     if(S.chart) S.chart.applyOptions({ crosshair:{ vertLine:{ visible:!S.rewind, labelVisible:!S.rewind } } });
     if(S.rewind){ stopPlay(); cancelDraft(); closeMenu(); toast('Cut: hover a candle and click - the chart is cut there. Esc - cancel.'); }
     requestDraw();
@@ -1492,8 +1512,8 @@
   }
   var easeCut=bezierEase(0.65,0,0.3,1);
   function cancelAnim(){ var a=S.anim; if(a){ clearTimeout(a.t); cancelAnimationFrame(a.r); S.anim=null; } }
-  function animateRange(a,z,delay,dur){
-    cancelAnim(); var ts=S.chart.timeScale(); ts.setVisibleLogicalRange(a);
+  function animateRange(a,z,delay,dur,ts){
+    cancelAnim(); ts.setVisibleLogicalRange(a);
     var reduce=false; try { reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(_){}
     if(reduce||Math.abs(z.from-a.from)<0.5){ ts.setVisibleLogicalRange(z); return; }
     var an=S.anim={};
@@ -1514,7 +1534,7 @@
     var newCur=tg.primaryIndex!=null?tg.primaryIndex:(m3?bk.La[tg.b]:bucketEndIndex(s.d,bk,tg.b));
     if(newCur<(m3?s.m3StartIdx:s.startIdx)){ toast('You can only cut inside the selected period.','warn'); return; }
     cancelAnim();
-    var lr=S.chart.timeScale().getVisibleLogicalRange(), w=lr?(lr.to-lr.from):160, oldIdx=tg.b-S.dispFrom;
+    var ts=(tg.watch?watchChart:S.chart).timeScale(),lr=ts.getVisibleLogicalRange(),w=lr?(lr.to-lr.from):160,oldIdx=tg.b-(tg.watch?watchPaint.first:S.dispFrom);
     if(s.cur>s.maxIdx) s.maxIdx=s.cur;
     if(m3){
       s.m3Cur=newCur;
@@ -1526,10 +1546,11 @@
     s.pos=s.pos.filter(function(p){ var t=p.status==='open'?p.openT:p.placedT; if(t>now){ dropped++; return false; } return true; });
     setRewind(false); stopPlay();
     fullRefresh(true);
-    var b2=activeBucket(s), len=b2-S.dispFrom+1, fin={ from:len+14-w, to:len+14 };
+    var primaryLen=activeBucket(s)-S.dispFrom+1,len=tg.watch?(watchPaint?watchPaint.last-watchPaint.first+1:0):primaryLen, fin={ from:len+14-w, to:len+14 };
     /* like TradingView: the chart first stays put with the chosen candle where it was, then glides so the last candle sits at the right edge */
-    if(lr){ var sh=(len-1)-oldIdx; animateRange({ from:lr.from+sh, to:lr.to+sh },fin,200,500); }
-    else S.chart.timeScale().setVisibleLogicalRange(fin);
+    if(tg.watch){var primaryTs=S.chart.timeScale(),range=primaryTs.getVisibleLogicalRange();if(range)primaryTs.setVisibleLogicalRange({from:primaryLen+14-(range.to-range.from),to:primaryLen+14});}
+    if(len&&lr){ var sh=(len-1)-oldIdx; animateRange({ from:lr.from+sh, to:lr.to+sh },fin,200,500,ts); }
+    else if(len)ts.setVisibleLogicalRange(fin);
     saveSession(); renderTrade(true); requestDraw();
     toast('Chart cut at '+(S.hideDate?'the selected candle':fmtTz(activeStart(s),true)+' '+tzTag(activeStart(s)))+(dropped?'  |  orders/positions cancelled: '+dropped:''),'warn');
   }
