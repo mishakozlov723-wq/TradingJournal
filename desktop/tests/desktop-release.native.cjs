@@ -272,7 +272,7 @@ async function main() {
   await settled(true);
   assert.equal(nativeResizeCalls, 1, 'exactly one native resize, no frame-by-frame bounds loop');
   assert.equal(w.getOpacity(), 1, 'live window revealed after transition');
-  assert.equal(w.getBounds().width, 420);
+  assert.equal(w.getBounds().width, 460);
   api.requestMode(false); await settled(false);
   assert.deepEqual(w.getBounds(), original);
   const draft = await wc.executeJavaScript('({rr:magnitudeInput.value,risk:riskPercentInput.value,notes:syterTradeNotes.value,image:currentScreenshot})');

@@ -98,7 +98,7 @@ async function main() {
     assert.ok(await page.locator('.tj-image-item button').first().evaluate(e=>e.getBoundingClientRect().height<=20));
     assert.ok(chart.length<800000);
     const miniState=await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];return {b:w.getBounds(),top:w.isAlwaysOnTop()};});
-    assert.equal(miniState.b.width,420);assert.equal(miniState.top,true);
+    assert.equal(miniState.b.width,460);assert.equal(miniState.top,true);
     await page.screenshot({path:path.join(output,'mini-preview.png')});
     await page.locator('#syterMiniExpand').click();
     await page.waitForFunction(()=>!document.body.classList.contains('syter-mini'));
@@ -117,7 +117,9 @@ async function main() {
     assert.equal(await page.locator('#magnitudeInput').inputValue(),'2.5');
     await page.evaluate(()=>failWrite=false);
     await page.locator('#tradeModalSubmitBtn').click();
-    await page.waitForFunction(()=>document.getElementById('syterMiniStatus').textContent.includes('сохранена'));
+    // Saving is quiet now: wait for the second write and the cleared form, and check no status text was printed.
+    await page.waitForFunction(()=>writes.length===2&&!document.getElementById('tradeForm').dataset.saving&&document.getElementById('magnitudeInput').value==='');
+    assert.equal((await page.locator('#syterMiniStatus').textContent()).trim(),'');
     const records=await page.evaluate(()=>writes);
     assert.equal(records.length,2);assert.equal(records[0].id,records[1].id);
     assert.equal(records[1].uid,'student');assert.equal(records[1].r,2.5);assert.ok(records[1].chart);assert.equal(records[1].images.length,process.argv[3]?2:1);assert.match(records[1].notes,/Вход/);

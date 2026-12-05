@@ -163,7 +163,7 @@ async function main(){
   const inRecording=i===0?await recordDesktop('normal-to-mini'):null;
   api.requestMode(true);await settled(true);assertAnimated(inStart,'normal to mini cycle '+i);
   if(inRecording)await inRecording.done;
-  assert.equal(w.getBounds().width,420);assert.equal(w.getMinimumSize()[0],380);
+  assert.equal(w.getBounds().width,460);assert.equal(w.getMinimumSize()[0],400);
   assert.equal(w.getOpacity(),1);assert.equal(resizeCalls-before,1);
   assert.equal(journalWindowCount(),1);
   const outStart=stages.length;
@@ -182,7 +182,7 @@ async function main(){
   api.requestMode(true);await settled(true);const inboundStages=assertAnimated(inStart,'maximized to mini '+label);
   if(incomingRecording)await incomingRecording.done;
   assert.equal(w.isMaximizable(),false);assert.equal(w.isFullScreenable(),false);
-  const small=w.getBounds();small.height=Math.max(480,Math.min(small.height,area.height-160));
+  const small=w.getBounds();small.height=Math.max(620,Math.min(small.height,area.height-160));
   w.setBounds({x:area.x+Math.round((area.width-small.width)*fx),y:area.y+Math.round((area.height-small.height)*fy),width:small.width,height:small.height});
   await wait(200);const source=w.getBounds(),operations=[];
   const nativeMaximize=w.maximize.bind(w),nativeBounds=w.setBounds.bind(w),nativeMinimum=w.setMinimumSize.bind(w);
