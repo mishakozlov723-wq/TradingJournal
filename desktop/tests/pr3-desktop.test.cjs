@@ -322,10 +322,11 @@ test('offline Retry opens the journal directly; the page may contact only the jo
 });
 
 // ------------------------------------------------------------- mini journal
-test('mini journal save shows the same owner-only streak feedback as the full form', () => {
+test('mini journal save is quiet and shows the same owner-only streak feedback as the full form', () => {
   for (const file of ['mini-journal.js', 'mini-journal-legacy.js']) {
-    const source = read(file), saved = source.indexOf("render(); status.textContent = 'Сделка сохранена ✓';");
+    const source = read(file), saved = source.indexOf("render(); status.textContent = '';");
     assert.ok(saved > 0, file);
+    assert.doesNotMatch(source, /Сохранение на сервер|Сделка сохранена ✓/, file);
     assert.match(source.slice(saved, saved + 300),
       /if \(typeof maybeShowStreakToast === 'function'\) maybeShowStreakToast\(\);/, file);
   }

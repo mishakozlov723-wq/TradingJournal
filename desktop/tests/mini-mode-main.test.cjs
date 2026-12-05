@@ -76,7 +76,7 @@ function setup({ maximized = false, fullscreen = false } = {}) {
 test('same window toggles both ways while preserving the original restore bounds', async () => {
   const s = setup(), original = s.bounds();
   assert.equal((await s.api.setMiniMode(true)).mini, true);
-  assert.equal(s.bounds().width, 420); assert.equal(s.pinned(), true);
+  assert.equal(s.bounds().width, 460); assert.equal(s.bounds().height, 720); assert.equal(s.pinned(), true);
   // 'floating' (the default) is placed behind the taskbar and can lose topmost.
   assert.equal(s.pinLevel(), 'pop-up-menu');
   assert.equal((await s.api.setMiniMode(false)).mini, false);
@@ -124,15 +124,15 @@ test('repeated requests for the already-active mode do not resize again', async 
   await s.api.setMiniMode(true); await s.api.setMiniMode(true);
   assert.equal(s.motionCalls.length, 1);
 });
-test('mini size and position are remembered separately from the full journal', async () => {
+test('mini position is remembered but it always reopens at the full-fit size', async () => {
   const s = setup(), original = s.bounds();
   await s.api.setMiniMode(true);
-  const moved = { x: 300, y: 150, width: 460, height: 760 };
-  s.window.setBounds(moved);
+  const squeezed = { x: 300, y: 150, width: 400, height: 481 };
+  s.window.setBounds(squeezed);
   await s.api.setMiniMode(false);
   assert.deepEqual(s.bounds(), original);
   await s.api.setMiniMode(true);
-  assert.deepEqual(s.bounds(), moved);
+  assert.deepEqual(s.bounds(), { x: 300, y: 150, width: 460, height: 720 });
 });
 test('hiding during exit does not reopen a maximized window; next request restores it', async () => {
   const s = setup({ maximized: true });

@@ -2136,11 +2136,11 @@
       if (!tjLoadIsCurrent(load)) return;
       if (activeTab === 'backtests') renderBacktests();
       startLiveSync(load);
-      // Lighten old oversized thumbnails in the background (owner only, a few per visit).
+      // Rebuild old blurry thumbnails from the full image in the background (owner only, a few per visit).
       setTimeout(function() {
-        if (!tjLoadIsCurrent(load) || !window.TJMedia || !TJMedia.shrinkLegacy) return;
+        if (!tjLoadIsCurrent(load) || !window.TJMedia || !TJMedia.refreshThumbs) return;
         if (!currentUser || currentUser.login !== viewingUser) return;
-        TJMedia.shrinkLegacy(trades.concat(allBacktestTrades || []), viewingUser);
+        TJMedia.refreshThumbs(trades.concat(allBacktestTrades || []), viewingUser);
       }, TJ_THUMB_SHRINK_DELAY_MS);
     });
   }

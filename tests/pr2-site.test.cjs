@@ -66,10 +66,11 @@ test('19 password change errors are specific; blocked storage does not break sig
   assert.ok(html.indexOf('tjStorageUnavailable')<html.indexOf('firebase-app-compat.js'),'storage shim runs before any app script');
 });
 
-test('17 trade thumbnails are small; full image is used for big views',()=>{
+test('17 trade thumbnails are sharp but light; full image is used for big views',()=>{
   const s=source('public/trade-media.js');
-  assert.match(s,/THUMB_MAX ?= ?420/);
-  assert.match(s,/function shrinkLegacy\(/);
+  assert.match(s,/THUMB_MAX ?= ?640/);
+  assert.match(s,/function refreshThumbs\(/);
+  assert.doesNotMatch(s,/function shrinkLegacy\(/);
   assert.match(s,/function sharpen\(/);
 });
 

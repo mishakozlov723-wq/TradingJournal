@@ -1176,11 +1176,11 @@
     position: relative; border-radius: 18px; overflow: hidden; cursor: pointer;
     aspect-ratio: 4 / 3; background: #0a0c10; border: 1px solid var(--cardBorder);
     animation: rowIn .45s var(--easeOut) both;
-    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+    transition: border-color .2s var(--ease);
   }
-  .gallery-item:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 14px 34px rgba(0,0,0,0.4); }
-  .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s var(--ease); }
-  .gallery-item:hover img { transform: scale(1.05); }
+  /* No lift or zoom on hover: the card stays still, only its border brightens. */
+  .gallery-item:hover { border-color: rgba(255,255,255,0.16); }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .gallery-item-overlay {
     position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px;
     background: linear-gradient(transparent, rgba(0,0,0,0.85));
@@ -5185,3 +5185,8 @@ body.mobile-mode #secondaryActions .settings-wrap.open #settingsBtn .settings-ic
   .calendar-zoom-enter { animation: none; }
   .calendar-zoom-label, .calendar-zoom-cell { transition: none; }
 }
+
+/* Focus ring: the browser default takes the Windows accent colour (orange/red) and also shows
+   after mouse clicks once a key was pressed. One calm white ring, only for keyboard navigation. */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 2px solid rgba(255,255,255,.55); outline-offset: 2px; }
