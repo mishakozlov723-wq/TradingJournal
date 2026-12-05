@@ -92,9 +92,9 @@ try {
 } finally { $titlebarGraphics.Dispose(); $titlebarBitmap.Dispose(); $titlebarImage.Dispose() }
 Write-Host 'Generated white transparent Windows icons; original dark title bar preserved.'
 
-# Embed the same tracked Poppins fonts. No network dependency in installer UI.
+# Embed the site's tracked Manrope fonts (Latin + Cyrillic, variable). No network dependency in installer UI.
 $uiFonts = Join-Path $build 'ui/fonts'
 New-Item -ItemType Directory -Force $uiFonts | Out-Null
-foreach ($weight in @(400, 500, 600, 700)) {
-  Copy-Item (Join-Path $root "public/fonts/poppins-latin-$weight-normal.woff2") $uiFonts -Force
+foreach ($subset in @('latin', 'cyrillic')) {
+  Copy-Item (Join-Path $root "public/fonts/manrope-$subset-wght-normal.woff2") $uiFonts -Force
 }

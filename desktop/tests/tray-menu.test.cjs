@@ -20,7 +20,7 @@ test('tray menu stays inside the work area for any taskbar side', () => {
 test('tray menu is packaged and keeps the native menu as fallback', () => {
   const pkg = require('../package.json');
   assert.ok(pkg.build.files.includes('tray-menu.js') && pkg.build.files.includes('tray-menu/**/*'));
-  for (const f of ['index.html', 'menu.css', 'menu.js', 'preload.js', 'fonts/montserrat-cyrillic-wght-normal.woff2']) assert.ok(fs.existsSync(path.join(root, 'tray-menu', f)), f);
+  for (const f of ['index.html', 'menu.css', 'menu.js', 'preload.js', 'fonts/manrope-latin-wght-normal.woff2', 'fonts/manrope-cyrillic-wght-normal.woff2']) assert.ok(fs.existsSync(path.join(root, 'tray-menu', f)), f);
   const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
   assert.match(main, /tray\.on\('right-click'/);
   assert.match(main, /popUpContextMenu\(nativeMenu\)/);

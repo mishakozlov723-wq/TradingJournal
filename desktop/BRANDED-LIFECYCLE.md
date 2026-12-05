@@ -4,7 +4,7 @@ Not a website change. Stable main and public releases stay untouched while this 
 
 ## Installation
 
-The user-facing offline EXE is `SYTER-Install-1.3.2.exe`. It opens a local, sandboxed Electron window styled with the site's Poppins, #050608 background, #0c0e13 panels and #34d399 action buttons. Fonts and logo are embedded.
+The user-facing offline EXE is `SYTER-Install-1.3.2.exe`. It opens a local, sandboxed Electron window styled with the site's Manrope, #050608 background, #0c0e13 panels and #34d399 action buttons. Fonts and logo are embedded.
 
 Install → verify embedded payload (SHA-256, real byte progress) → silent current-user NSIS installation (indeterminate progress, not a simulated percentage) → verify installed version and executable → Launch SYTER. Running the installer does not delete the journal profile. Launch only happens on the user's button press. A payload failure cannot produce a successful completion screen.
 
