@@ -2635,12 +2635,12 @@
       var yPos = yp(yValue);
       var yText = Math.abs(yValue) >= 10 ? yValue.toFixed(0) : (Math.abs(yValue) >= 2 ? yValue.toFixed(1) : yValue.toFixed(2));
       yGrid += '<line class="chart-grid-line" x1="' + pL + '" y1="' + yPos + '" x2="' + (W - pR) + '" y2="' + yPos + '" />';
-      yLabels += '<text data-bt-y="' + i + '" x="4" y="' + (yPos + 4) + '" fill="#7d8798" font-size="12" font-family="TJ Digits, TJ Text, sans-serif">' + yText + 'R</text>';
+      yLabels += '<text data-bt-y="' + i + '" x="4" y="' + (yPos + 4) + '" fill="#7d8798" font-size="12" font-family="Manrope, sans-serif">' + yText + 'R</text>';
     }
     var xLabels = '', lastPosition = data.length - 1, xTicks = lastPosition <= 12 ? lastPosition : 8;
     for (var j = 0; j <= xTicks; j++) {
       var position = xTicks ? Math.round((j / xTicks) * lastPosition) : 0;
-      xLabels += '<text x="' + xp(position) + '" y="' + (H - 7) + '" fill="#7d8798" font-size="12" font-family="TJ Digits, TJ Text, sans-serif" text-anchor="middle">' + data[position].idx + '</text>';
+      xLabels += '<text x="' + xp(position) + '" y="' + (H - 7) + '" fill="#7d8798" font-size="12" font-family="Manrope, sans-serif" text-anchor="middle">' + data[position].idx + '</text>';
     }
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var activeBt = backtests.filter(function(b) { return b.id === activeBacktestId; })[0];
@@ -3199,12 +3199,12 @@
     var xLabelStep = Math.max(1, Math.ceil(realTradeCount / maxXLabels));
     var xLabels = '', lastLabeledPosition = 0;
     for (var position = 1; position < pointCount; position += xLabelStep) {
-      xLabels += '<text x="' + xPix(position) + '" y="' + (g.H - 7) + '" fill="#7d8798" font-size="12" font-family="TJ Digits, TJ Text, sans-serif" text-anchor="middle">' + chartData[position].idx + '</text>';
+      xLabels += '<text x="' + xPix(position) + '" y="' + (g.H - 7) + '" fill="#7d8798" font-size="12" font-family="Manrope, sans-serif" text-anchor="middle">' + chartData[position].idx + '</text>';
       lastLabeledPosition = position;
     }
     if (lastLabeledPosition !== pointCount - 1) {
       var lastPosition = pointCount - 1;
-      xLabels += '<text x="' + xPix(lastPosition) + '" y="' + (g.H - 7) + '" fill="#7d8798" font-size="12" font-family="TJ Digits, TJ Text, sans-serif" text-anchor="middle">' + chartData[lastPosition].idx + '</text>';
+      xLabels += '<text x="' + xPix(lastPosition) + '" y="' + (g.H - 7) + '" fill="#7d8798" font-size="12" font-family="Manrope, sans-serif" text-anchor="middle">' + chartData[lastPosition].idx + '</text>';
     }
     return xLabels;
   }
@@ -3250,7 +3250,7 @@
       var py = g.padT + g.innerH - (i / yTicks) * g.innerH;
       /* Faint dashed guide lines, matching the monthly equity curve's grid style. */
       yGrid += '<line class="chart-grid-line" x1="' + padL + '" y1="' + py + '" x2="' + (W - padR) + '" y2="' + py + '" />';
-      yLabels += '<text data-tj-ylabel="' + i + '" x="4" y="' + (py + 4) + '" fill="#7d8798" font-size="12" font-family="TJ Digits, TJ Text, sans-serif">' + overviewChartYLabel(val, chartUnit) + '</text>';
+      yLabels += '<text data-tj-ylabel="' + i + '" x="4" y="' + (py + 4) + '" fill="#7d8798" font-size="12" font-family="Manrope, sans-serif">' + overviewChartYLabel(val, chartUnit) + '</text>';
     }
 
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -6008,16 +6008,16 @@
     for (var yTick = 0; yTick <= 4; yTick++) {
       var y = padT + innerH - yTick / 4 * innerH;
       yMarkup += '<line class="month-chart-grid" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" />';
-      yMarkup += '<text data-tj-ylabel="' + yTick + '" x="3" y="' + (y + 4) + '" fill="#687489" font-size="12" font-family="TJ Digits, TJ Text, sans-serif">' + yLabel(yTick, labelDom) + '</text>';
+      yMarkup += '<text data-tj-ylabel="' + yTick + '" x="3" y="' + (y + 4) + '" fill="#687489" font-size="12" font-family="Manrope, sans-serif">' + yLabel(yTick, labelDom) + '</text>';
     }
     function xPix(i) { return padL + i / Math.max(1, n - 1) * innerW; }
     var xMarkup = '';
     var last = n - 1;
     var xStep = Math.max(1, Math.ceil(last / Math.max(1, Math.floor(innerW / 48))));
     for (var xTick = 0; xTick <= last; xTick += xStep) {
-      xMarkup += '<text x="' + xPix(xTick) + '" y="' + (H - 8) + '" fill="#687489" font-size="12" font-family="TJ Digits, TJ Text, sans-serif" text-anchor="middle">' + xTick + '</text>';
+      xMarkup += '<text x="' + xPix(xTick) + '" y="' + (H - 8) + '" fill="#687489" font-size="12" font-family="Manrope, sans-serif" text-anchor="middle">' + xTick + '</text>';
     }
-    if (last % xStep !== 0) xMarkup += '<text x="' + xPix(last) + '" y="' + (H - 8) + '" fill="#687489" font-size="12" font-family="TJ Digits, TJ Text, sans-serif" text-anchor="middle">' + last + '</text>';
+    if (last % xStep !== 0) xMarkup += '<text x="' + xPix(last) + '" y="' + (H - 8) + '" fill="#687489" font-size="12" font-family="Manrope, sans-serif" text-anchor="middle">' + last + '</text>';
 
     tjSetHoverModel(svg, null);
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);

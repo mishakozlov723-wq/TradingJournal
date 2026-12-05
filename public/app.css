@@ -9,123 +9,40 @@
     color: #ffffff;
   }
 
-  /* Site typography: Poppins-shaped Latin text + matching Cyrillic fallback, JetBrains Mono for digits and symbols.
-     Fonts are pinned to Fontsource 5.3.0 so every device renders the same typefaces. */
+  /* Site typography: one typeface everywhere - Manrope (variable, weights 200-800) for Latin,
+     Cyrillic, digits and symbols. Self-hosted, pinned to @fontsource-variable/manrope 5.3.0 (OFL, see fonts/Manrope-OFL.txt).
+     Characters Manrope does not contain (arrows, check marks, emoji) fall back to the system font. */
   @font-face {
-    font-family: "TJ Text";
+    font-family: "Manrope";
     font-style: normal;
     font-display: swap;
-    font-weight: 300;
-    src: url("fonts/poppins-latin-300-normal.woff2") format("woff2");
+    font-weight: 200 800;
+    src: url("fonts/manrope-latin-wght-normal.woff2") format("woff2-variations");
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
   @font-face {
-    font-family: "TJ Text";
+    font-family: "Manrope";
     font-style: normal;
     font-display: swap;
-    font-weight: 400;
-    src: url("fonts/poppins-latin-400-normal.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    font-weight: 200 800;
+    src: url("fonts/manrope-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
   }
   @font-face {
-    font-family: "TJ Text";
+    font-family: "Manrope";
     font-style: normal;
     font-display: swap;
-    font-weight: 500;
-    src: url("fonts/poppins-latin-500-normal.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    font-weight: 200 800;
+    src: url("fonts/manrope-cyrillic-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
   }
   @font-face {
-    font-family: "TJ Text";
+    font-family: "Manrope";
     font-style: normal;
     font-display: swap;
-    font-weight: 600;
-    src: url("fonts/poppins-latin-600-normal.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 700;
-    src: url("fonts/poppins-latin-700-normal.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 800;
-    src: url("fonts/poppins-latin-800-normal.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  /* Poppins has no Cyrillic glyph set. Use Montserrat only for Cyrillic code points;
-     its geometric proportions are close, while every Latin letter remains real Poppins. */
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 100 900;
-    src: url("fonts/montserrat-cyrillic-wght-normal.woff2") format("woff2-variations");
-    unicode-range: U+0400-045F, U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-  }
-  /* Match Poppins's fixed weights so Cyrillic remains in the same composite face.
-     All Cyrillic faces use the same variable font file. */
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 300;
-    src: url("fonts/montserrat-cyrillic-wght-normal.woff2") format("woff2-variations");
-    unicode-range: U+0400-045F, U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-  }
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 400;
-    src: url("fonts/montserrat-cyrillic-wght-normal.woff2") format("woff2-variations");
-    unicode-range: U+0400-045F, U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-  }
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 500;
-    src: url("fonts/montserrat-cyrillic-wght-normal.woff2") format("woff2-variations");
-    unicode-range: U+0400-045F, U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-  }
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 600;
-    src: url("fonts/montserrat-cyrillic-wght-normal.woff2") format("woff2-variations");
-    unicode-range: U+0400-045F, U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-  }
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 700;
-    src: url("fonts/montserrat-cyrillic-wght-normal.woff2") format("woff2-variations");
-    unicode-range: U+0400-045F, U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-  }
-  @font-face {
-    font-family: "TJ Text";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 800;
-    src: url("fonts/montserrat-cyrillic-wght-normal.woff2") format("woff2-variations");
-    unicode-range: U+0400-045F, U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-  }
-  @font-face {
-    font-family: "TJ Digits";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 100 800;
-    src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
-    unicode-range: U+0020-002F, U+0030-0039, U+003A-0040, U+005B-0060, U+007B-007E, U+00A0, U+00AB-00BB, U+00D7, U+00F7, U+2000-206F, U+20A0-20CF, U+2190-21FF, U+2200-22FF, U+2300-23FF;
+    font-weight: 200 800;
+    src: url("fonts/manrope-cyrillic-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
   }
   :root {
     --bg: #050608;
@@ -182,18 +99,20 @@
     margin: 0;
     background: var(--bg);
     color: var(--textMain);
-    /* Poppins handles letters; TJ Digits (JetBrains Mono) handles digits/symbols via unicode-range. */
-    font-family: "TJ Digits", "TJ Text", sans-serif;
+    /* One typeface for everything. Tabular digits keep numbers aligned and stop live values from jittering. */
+    font-family: "Manrope", sans-serif;
+    font-variant-numeric: tabular-nums;
     padding: 19px;
   }
 
   /* Native form controls do not consistently inherit the page font in every browser.
      Force the same site typography onto every interactive/text control. */
   button, input, select, textarea, option {
-    font-family: "TJ Digits", "TJ Text", sans-serif;
+    font-family: "Manrope", sans-serif;
+    font-variant-numeric: tabular-nums;
   }
   input::placeholder, textarea::placeholder {
-    font-family: "TJ Digits", "TJ Text", sans-serif;
+    font-family: "Manrope", sans-serif;
   }
   /* No zoom applied — layout is natively sized at the larger scale via max-width
      and padding. Browser zoom/GPU compositing conflicts eliminated. */
@@ -222,7 +141,7 @@
     opacity: 0 !important;
     background-image: none !important;
   }
-  .mono { font-family: "TJ Digits", "TJ Text", sans-serif; }
+  .mono { font-family: "Manrope", sans-serif; }
   .wrap { max-width: 1016px; margin: 0 auto; }
   .row { display: flex; align-items: center; justify-content: space-between; }
   .header { margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
@@ -618,7 +537,7 @@
   .curve-color-wheel-wrap { position: relative; width: 132px; height: 132px; margin: 2px auto 8px; border-radius: 50%; filter: drop-shadow(0 8px 16px rgba(0,0,0,.34)); }
   .curve-color-wheel { width: 132px; height: 132px; display: block; border-radius: 50%; cursor: crosshair; touch-action: none; image-rendering: auto; }
   .curve-color-knob { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border: 2px solid #fff; border-radius: 50%; pointer-events: none; box-shadow: 0 1px 5px rgba(0,0,0,.75); }
-  .curve-color-preview { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--textDim); font: 600 11px "TJ Digits", "TJ Text", sans-serif; }
+  .curve-color-preview { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--textDim); font: 600 11px "Manrope", sans-serif; }
   .curve-color-preview-dot { width: 16px; height: 16px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px rgba(52,211,153,.42); }
   .curve-color-btn {
     flex: 1; padding: 6px 8px; border-radius: 8px; font-size: 11px; font-weight: 600;
@@ -858,7 +777,7 @@
   .asset-color-wheel { width: 136px; height: 136px; display: block; border-radius: 50%; cursor: crosshair; touch-action: none; }
   .asset-color-knob { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border: 2px solid #fff; border-radius: 50%; pointer-events: none; box-shadow: 0 1px 5px rgba(0,0,0,.75); transition: transform .12s var(--easeOut); }
   .asset-color-wheel-wrap.is-picking .asset-color-knob { transform: scale(1.22); }
-  .asset-color-preview { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--textDim); font: 600 11px "TJ Digits", "TJ Text", sans-serif; }
+  .asset-color-preview { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--textDim); font: 600 11px "Manrope", sans-serif; }
   .asset-color-preview-dot { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px rgba(52,211,153,.42); }
   .asset-color-copy { color: var(--textMuted); font-size: 11.5px; line-height: 1.45; }
   .asset-custom-error {
@@ -1390,7 +1309,7 @@
   .cal-cell.neg { background: var(--redBg); border-color: rgba(248,113,113,0.3); }
   .cal-cell-day { font-size: 14px; color: var(--textDim); }
   .cal-cell.pos .cal-cell-day, .cal-cell.neg .cal-cell-day { color: rgba(255,255,255,0.55); }
-  .cal-cell-r { font-size: 14px; font-weight: 700; font-family: "TJ Digits", "TJ Text", sans-serif; }
+  .cal-cell-r { font-size: 14px; font-weight: 700; font-family: "Manrope", sans-serif; }
   .cal-cell.pos .cal-cell-r { color: var(--green); }
   .cal-cell.neg .cal-cell-r { color: var(--red); }
   .cal-cell.flat { background: rgba(255,255,255,0.035); border-color: rgba(255,255,255,0.16); }
@@ -1408,7 +1327,7 @@
   }
   .cal-week-cell.pos { background: var(--greenBg); border-color: rgba(52,211,153,0.3); }
   .cal-week-cell.neg { background: var(--redBg); border-color: rgba(248,113,113,0.3); }
-  .cal-week-r { font-size: 14px; font-weight: 700; font-family: "TJ Digits", "TJ Text", sans-serif; }
+  .cal-week-r { font-size: 14px; font-weight: 700; font-family: "Manrope", sans-serif; }
   .cal-week-cell.pos .cal-week-r { color: var(--green); }
   .cal-week-cell.neg .cal-week-r { color: var(--red); }
   .cal-week-cell.flat { background: rgba(255,255,255,0.035); border-color: rgba(255,255,255,0.16); }
@@ -1999,7 +1918,7 @@
   }
   .month-detail-total-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .month-detail-total-value { margin-top: 8px; font-size: 27px; font-weight: 800; }
-  .month-detail-winloss { display: flex; flex-direction: column; gap: 7px; font-family: "TJ Digits", "TJ Text", sans-serif; font-size: 13px; }
+  .month-detail-winloss { display: flex; flex-direction: column; gap: 7px; font-family: "Manrope", sans-serif; font-size: 13px; }
   .month-detail-winloss span { white-space: nowrap; }
   .month-detail-winloss .win { color: var(--green); }
   .month-detail-winloss .loss { color: var(--red); }
@@ -2656,7 +2575,7 @@
     padding: 8px 10px;
     font-size: 13px;
     outline: none;
-    font-family: "TJ Digits", "TJ Text", sans-serif;
+    font-family: "Manrope", sans-serif;
   }
   .inline-edit-popup input.popup-input:focus {
     border-color: rgba(96,165,250,0.55);
@@ -3588,7 +3507,7 @@
 body.notes-share-mode .notes-workspace{--ndb-sidebar-width:0px}
 body.notes-share-mode .notes-block[data-type="database"][data-db-layout="full"]{--ndb-full-width:calc(100vw - 24px)}
 .ndb{margin:8px 0 10px;max-width:100%;min-width:0;color:var(--textMain);font-size:13px;line-height:1.45}
-.notes-workspace,.notes-menu-layer,.notes-row-panel,.ndb,.ndb-popup{font-family:"TJ Digits","TJ Text",sans-serif}
+.notes-workspace,.notes-menu-layer,.notes-row-panel,.ndb,.ndb-popup{font-family:"Manrope", sans-serif}
 .ndb-table thead th:first-child,.ndb-table tbody td:first-child{width:calc(var(--ndb-control,34px) + 8px);min-width:calc(var(--ndb-control,34px) + 8px);max-width:calc(var(--ndb-control,34px) + 8px);padding:0}
 .ndb-table tbody td:first-child{vertical-align:stretch}
 .ndb-row-control{width:100%!important;min-width:0!important;min-height:var(--ndb-row,39px)!important;height:100%;margin:0;padding:0!important;border-radius:0!important;justify-content:center}
@@ -3950,7 +3869,7 @@ body.notes-workspace-mode #backtestWorkspaceHeader { display:none !important; }
 .notes-toggle-heading.toggleh3 .notes-toggle-row .notes-editable { color:var(--notes-block-text,var(--textMain)); font-size:21.2px; font-weight:700; line-height:1.35; }
 .notes-toggle-heading.toggleh4 .notes-toggle-row .notes-editable { color:var(--notes-block-text,var(--textMain)); font-size:17.7px; font-weight:700; line-height:1.4; }
 .notes-equation { margin:5px 0; padding:10px 14px; border-radius:8px; background:rgba(255,255,255,.018); text-align:center; }
-.notes-equation .notes-editable { font-family:Cambria,Georgia,serif; font-size:21.2px; color:var(--notes-block-text); letter-spacing:.01em; }
+.notes-equation .notes-editable { font-family:"Manrope",sans-serif; font-size:21.2px; color:var(--notes-block-text); letter-spacing:.01em; }
 .notes-synced { position:relative; margin:3px 0; padding:10px 12px 8px; border:1px solid rgba(96,165,250,.16); border-radius:8px; background:rgba(96,165,250,.045); }
 .notes-synced-badge { margin-bottom:3px; color:rgba(125,181,244,.68); font-size:9.4px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
 .notes-quote { padding:5px 0 5px 13px; border-left:3px solid rgba(255,255,255,.36); }
@@ -3972,7 +3891,7 @@ body.notes-workspace-mode #backtestWorkspaceHeader { display:none !important; }
 }
 .notes-code-head select:hover,.notes-code-head button:hover { color:var(--textMain); background:rgba(255,255,255,.06); }
 .notes-code-head option { background:#11151b; color:#e8eaee; }
-.notes-code-area { width:100%; min-height:76px; resize:none; border:0; outline:0; background:transparent; color:var(--notes-block-text); font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace; font-size:14.2px; line-height:1.6; padding:13px 14px; box-sizing:border-box; overflow:auto; tab-size:2; }
+.notes-code-area { width:100%; min-height:76px; resize:none; border:0; outline:0; background:transparent; color:var(--notes-block-text); font-family:"Manrope",sans-serif; font-size:14.2px; line-height:1.6; padding:13px 14px; box-sizing:border-box; overflow:auto; tab-size:2; }
 .notes-code.nowrap .notes-code-area { white-space:pre; }
 .notes-code-caption { padding:7px 11px; border-top:1px solid rgba(255,255,255,.045); color:var(--textMuted); font-size:11.8px; line-height:1.4; outline:0; }
 .notes-code-caption:empty:before { content:'Caption…'; color:rgba(255,255,255,.17); }
@@ -4044,7 +3963,7 @@ body.notes-workspace-mode #backtestWorkspaceHeader { display:none !important; }
 .notes-table tr:first-child td { background:rgba(255,255,255,.022); }
 .notes-table-cell { display:inline-block; width:auto; max-width:calc(100% - 14px); min-width:1ch; min-height:18px; margin:6px 7px; padding:2px 3px; background:var(--notes-block-bg,transparent); border-radius:4px; box-sizing:border-box; }
 .notes-table tr:first-child .notes-table-cell { background:var(--notes-block-bg,transparent); }
-.notes-symbol-icon { font-family:"TJ Text","Segoe UI Symbol","Arial Unicode MS",sans-serif; font-weight:700; }
+.notes-symbol-icon { font-family:"Manrope", "Segoe UI Symbol","Arial Unicode MS",sans-serif; font-weight:700; }
 .notes-page-icon.notes-symbol-icon,.notes-page-icon-large.notes-symbol-icon,.notes-page-link-icon.notes-symbol-icon,.notes-callout-icon.notes-symbol-icon { text-shadow:0 0 18px color-mix(in srgb,currentColor 18%,transparent); }
 
 .notes-icon-picker { width:320px; padding:0; overflow:hidden; display:flex; flex-direction:column; }
@@ -4372,7 +4291,7 @@ body.mobile-mode .notes-workspace-settings-section,body.mobile-mode .notes-works
 @media (max-width:760px) { .notes-workspace-settings-section,.notes-workspace { display:none !important; } }
 
 /* ---------- v3.17: one visual language with the journal ----------
-   Same palette (--bg / --card / --cardBorder), Poppins weights, sentence-case labels, 12px radii. */
+   Same palette (--bg / --card / --cardBorder), Manrope weights, sentence-case labels, 12px radii. */
 .notes-workspace,.notes-editor-shell,.notes-editor-topbar { background:var(--bg); }
 .notes-sidebar { background:var(--card); border-right:1px solid var(--cardBorder); }
 .notes-sidebar-top { height:72px; flex:0 0 72px; padding:0 14px 0 18px; border-bottom:1px solid var(--cardBorder); }
@@ -5009,7 +4928,7 @@ body.mobile-mode .notes-cover-crop-modal:is(.sheet-dragging,.sheet-settling) { a
 .notes-empty-mark svg { width:48px;height:48px; }
 .notes-empty-title { font-size:clamp(23px,2.4vw,29px);font-weight:600;letter-spacing:-.035em;line-height:1.25;margin-bottom:12px; }
 .notes-empty-sub { max-width:340px;margin:0 auto 26px;font-size:13px;line-height:1.8;color:var(--textMuted); }
-.notes-empty-create { display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(255,255,255,.055);color:var(--textMain);font:500 13px "TJ Digits","TJ Text",sans-serif;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+.notes-empty-create { display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(255,255,255,.055);color:var(--textMain);font:500 13px "Manrope", sans-serif;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease; }
 .notes-empty-create span { font-size:19px;font-weight:400;color:var(--textMuted); }
 .notes-empty-create:hover { background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.24); }
 .notes-empty-create:active { transform:scale(.97); }

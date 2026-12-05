@@ -749,7 +749,7 @@
     var co=chartStyleOpts(S.style);
     S.chart=LW.createChart($('rpChart'),{
       autoSize:true,
-      layout:Object.assign({ fontFamily:'Poppins, TJ Text, sans-serif' }, co.layout),
+      layout:Object.assign({ fontFamily:'Manrope, sans-serif' }, co.layout),
       grid:co.grid,
       rightPriceScale:co.rightPriceScale,
       timeScale:Object.assign({ timeVisible:true, rightOffset:14, secondsVisible:false, tickMarkFormatter:tickFmt }, co.timeScale),
@@ -1325,7 +1325,7 @@
   }
   function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
   function drawLabel(ctx,hr,vr,text,xc,y,bg,fg,W,size){
-    var sz=size||11, fs=sz*vr; ctx.font='600 '+fs+'px Poppins, sans-serif'; var w=ctx.measureText(text).width+(sz+1)*hr, h=Math.max(18,sz+7)*vr;
+    var sz=size||11, fs=sz*vr; ctx.font='600 '+fs+'px Manrope, sans-serif'; var w=ctx.measureText(text).width+(sz+1)*hr, h=Math.max(18,sz+7)*vr;
     var x=xc*hr-w/2; x=Math.max(4*hr,Math.min(x,(W-4)*hr-w)); rrect(ctx,x,y*vr-h/2,w,h,5*vr); ctx.fillStyle=bg; ctx.fill(); ctx.fillStyle=fg; ctx.textBaseline='middle'; ctx.fillText(text,x+6*hr,y*vr+0.5*vr);
   }
   function posSt(dir){ return S.style.pos[dir>0?'long':'short']; }
@@ -1863,7 +1863,7 @@
         /* name, centred over the visible part of the session */
         var vl2=Math.max(l,0), vr2=Math.min(r,Math.round(W*hr)); if(vr2<=vl2) return;
         var fs=11*vr; if(!solid&&t-Math.round(5*vr)<fs) return; /* the top edge is off the screen: the name goes away with it */
-        ctx.font='600 '+fs+'px Poppins, sans-serif'; var tw=ctx.measureText(x.name).width; if(tw>vr2-vl2) return;
+        ctx.font='600 '+fs+'px Manrope, sans-serif'; var tw=ctx.measureText(x.name).width; if(tw>vr2-vl2) return;
         ctx.fillStyle=x.label; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
         ctx.fillText(x.name,(vl2+vr2)/2,solid?Math.round(16*vr):t-Math.round(5*vr));
         ctx.textAlign='start';
@@ -2694,7 +2694,7 @@
     ctx.save();ctx.scale(hr,vr);ctx.fillStyle=up?'rgba(41,98,255,.15)':'rgba(239,83,80,.15)';ctx.strokeStyle=color;ctx.lineWidth=1;
     ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-    ctx.font='12px sans-serif';var lines=[m.text,m.bars+' bars  |  '+m.time],width=Math.max(ctx.measureText(lines[0]).width,ctx.measureText(lines[1]).width)+20;
+    ctx.font='12px Manrope, sans-serif';var lines=[m.text,m.bars+' bars  |  '+m.time],width=Math.max(ctx.measureText(lines[0]).width,ctx.measureText(lines[1]).width)+20;
     var el=drawingHost(),x=Math.max(4,Math.min((a.x+b.x-width)/2,el.clientWidth-drawingChart().priceScale('right').width()-width-4)),y=Math.max(4,Math.min(Math.min(a.y,b.y)-52,el.clientHeight-70));
     ctx.fillStyle=color;ctx.fillRect(x,y,width,46);ctx.fillStyle='#fff';ctx.fillText(lines[0],x+10,y+18);ctx.fillText(lines[1],x+10,y+36);ctx.restore();
   }

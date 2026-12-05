@@ -1,9 +1,12 @@
-Trading Journal typography setup
-
-- Text, labels, buttons, headings and symbols: Poppins.
-- Digits 0-9 only: JetBrains Mono.
-- Fonts are self-hosted in public/fonts (Poppins 300-800 latin, JetBrains Mono digits, Montserrat cyrillic); no CDN is used, so they also load without VPN/internet access to jsDelivr (desktop app).
-- No font installation is required on the user's device.
-
-Implementation detail:
-The custom family "TJ Digits" uses unicode-range U+0030-0039, so only numerals are rendered with JetBrains Mono. All other characters fall back to Poppins.
+Site font setup
+================
+- The whole site (text, headings, buttons, inputs, digits, charts, Replay canvas) uses one typeface: Manrope.
+- Self-hosted variable font (weights 200-800), pinned to @fontsource-variable/manrope 5.3.0:
+  fonts/manrope-latin-wght-normal.woff2, fonts/manrope-latin-ext-wght-normal.woff2,
+  fonts/manrope-cyrillic-wght-normal.woff2, fonts/manrope-cyrillic-ext-wght-normal.woff2
+  Each file is loaded only when the page uses characters from its unicode-range (see @font-face in app.css).
+- Digits use font-variant-numeric: tabular-nums (set on body and form controls) so numbers line up.
+- Characters Manrope does not contain (arrows, check marks, emoji) fall back to the system font.
+- License: SIL Open Font License 1.1, see fonts/Manrope-OFL.txt.
+- fonts/poppins-latin-*.woff2 and Poppins-OFL.txt are no longer used by the website. They stay only because
+  desktop/scripts/prepare-build-assets.ps1 embeds them into the Windows installer UI.
