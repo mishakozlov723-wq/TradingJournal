@@ -5,9 +5,10 @@
   const icons = {"chevron-left":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg>","chevron-right":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg>","x":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>","plus":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>","calendar-days":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/></svg>"};
   const $ = id => document.getElementById(id), MAX = 10;
   // The thumbnail (`chart`) lives inside every trade document and is downloaded with
-  // the whole journal on sign-in, so it stays small. Large views (best trade, note
-  // panel, lightbox) swap in the full first image once it has loaded.
-  const THUMB_MAX = 420, THUMB_Q = .7, LEGACY_THUMB_CHARS = 60000, LEGACY_SHRINK_LIMIT = 25;
+  // the whole journal on sign-in. 640px at .82 keeps gallery cards sharp on scaled
+  // Windows displays while staying far lighter than the full images. Large views
+  // (best trade, note panel, lightbox) swap in the full first image once it has loaded.
+  const THUMB_MAX = 640, THUMB_Q = .82, THUMB_MIN_WIDTH = 600, THUMB_REFRESH_LIMIT = 25;
   let draft = [], revision = 0, queue = Promise.resolve(), busy = 0;
   const cache = new Map();
   function remember(id,data){cache.delete(id);cache.set(id,data);while(cache.size>40)cache.delete(cache.keys().next().value);}
@@ -115,43 +116,58 @@
     const token={};img._tjSharpen=token;
     firstSource(trade).then(src=>{if(img._tjSharpen===token&&src&&img.getAttribute('src')!==src)img.src=src;}).catch(()=>{});
   }
-  // Existing trades were saved with 800px thumbnails. The owner's own client
-  // re-encodes a few of them per session in the background (only the `chart`
-  // field is written), so sign-in gets lighter over time without a migration.
-  let shrinking=false;
-  async function shrinkLegacy(list,owner) {
-    if(shrinking||!Array.isArray(list))return 0;
-    const todo=list.filter(t=>t&&t.id&&typeof t.chart==='string'&&t.chart.startsWith('data:image/')&&t.chart.length>LEGACY_THUMB_CHARS).slice(0,LEGACY_SHRINK_LIMIT);
+  // Trades saved with the old 420px thumbnails (or shrunk to it) look blurry in the
+  // gallery. The owner's client rebuilds a few per session from the full first image
+  // (only the `chart` field is written). Trades without a separate full image are
+  // left as they are: their thumbnail is the only copy.
+  function imageWidth(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im.naturalWidth||0);im.onerror=()=>res(0);im.src=src;});}
+  let refreshing=false;
+  async function refreshThumbs(list,owner) {
+    if(refreshing||!Array.isArray(list))return 0;
+    const todo=list.filter(t=>t&&t.id&&Array.isArray(t.images)&&t.images[0]&&t.images[0].id&&typeof t.chart==='string'&&t.chart.startsWith('data:image/'));
     if(!todo.length)return 0;
-    shrinking=true;let done=0;
+    refreshing=true;let done=0;
     try{
       for(const trade of todo){
-        if(owner!==viewingUser||navigator.onLine===false)break;
+        if(done>=THUMB_REFRESH_LIMIT||owner!==viewingUser||navigator.onLine===false)break;
         try{
-          const blob=await(await fetch(trade.chart)).blob();
-          const chart=await compressImage(blob,THUMB_MAX,THUMB_Q);
+          if(await imageWidth(trade.chart)>=THUMB_MIN_WIDTH)continue;
+          const full=await firstSource(trade);
+          if(!full||full===trade.chart||owner!==viewingUser)continue;
+          if(await imageWidth(full)<=await imageWidth(trade.chart))continue;
+          const chart=await compressImage(await(await fetch(full)).blob(),THUMB_MAX,THUMB_Q);
           if(owner!==viewingUser)break;
-          if(!(chart.length<trade.chart.length))continue;
           await db.collection(trade.backtestId?'backtestTrades':'trades').doc(trade.id).update({chart});
           trade.chart=chart;done++;
-        }catch(err){console.warn('Thumbnail shrink skipped for',trade.id,err&&err.code||err);}
+        }catch(err){console.warn('Thumbnail refresh skipped for',trade.id,err&&err.code||err);}
         await new Promise(r=>setTimeout(r,400));
       }
-    }finally{shrinking=false;}
+    }finally{refreshing=false;}
+    if(done&&typeof render==='function'&&owner===viewingUser)render();
     return done;
   }
   let galleryToken=0, galleryItems=[], galleryIndex=0;
   const nav=document.createElement('div');nav.className='tj-gallery-nav';
   nav.innerHTML='<button type="button" aria-label="Предыдущее">'+icons['chevron-left']+'</button><span></span><button type="button" aria-label="Следующее">'+icons['chevron-right']+'</button>';
   $('fullscreenImgOverlay').append(nav);
-  function show(){ $('fullscreenImg').src=galleryItems[galleryIndex]||'';nav.querySelector('span').textContent=(galleryIndex+1)+' / '+galleryItems.length;nav.hidden=galleryItems.length<2; }
+  // The viewer opens empty and shows the image (and the 1 / N counter) once, already
+  // decoded at full quality, instead of flashing the thumbnail and then swapping it.
+  let showSeq=0;
+  function reveal(src,after){
+    const seq=++showSeq,img=$('fullscreenImg'),pre=new Image();pre.src=src||'';
+    (pre.decode?pre.decode():Promise.resolve()).catch(()=>{}).then(()=>{
+      if(seq!==showSeq)return;img.src=src||'';if(after)after();
+      img.classList.remove('tj-pending');$('fullscreenImgOverlay').classList.remove('tj-loading');
+    });
+  }
+  function show(){ reveal(galleryItems[galleryIndex]||'',()=>{nav.querySelector('span').textContent=(galleryIndex+1)+' / '+galleryItems.length;nav.hidden=galleryItems.length<2;}); }
   nav.children[0].onclick=e=>{e.stopPropagation();galleryIndex=(galleryIndex+galleryItems.length-1)%galleryItems.length;show();};
   nav.children[2].onclick=e=>{e.stopPropagation();galleryIndex=(galleryIndex+1)%galleryItems.length;show();};
   async function gallery(trade,index) {
-    const token=++galleryToken, owner=viewingUser;galleryItems=[];nav.hidden=true;
-    $('fullscreenImg').src=Array.isArray(trade)?trade[index||0]:(trade.chart||'');$('fullscreenImgOverlay').classList.add('open');
+    const token=++galleryToken, owner=viewingUser;galleryItems=[];nav.hidden=true;showSeq++;
+    $('fullscreenImg').classList.add('tj-pending');$('fullscreenImgOverlay').classList.add('tj-loading','open');
     try {const items=Array.isArray(trade)?trade:await sources(trade);if(token!==galleryToken||owner!==viewingUser)return;galleryItems=items;galleryIndex=Math.min(index||0,Math.max(0,items.length-1));show();}
-    catch(err){if(token===galleryToken){nav.hidden=false;nav.querySelector('span').textContent=err.message;}}
+    catch(err){if(token===galleryToken){const fallback=Array.isArray(trade)?'':(trade.chart||'');reveal(fallback,()=>{nav.hidden=false;nav.querySelector('span').textContent=err.message;});}}
   }
   document.addEventListener('keydown',e=>{if(!$('fullscreenImgOverlay').classList.contains('open')||!galleryItems.length)return;if(e.key==='ArrowLeft')nav.children[0].click();if(e.key==='ArrowRight')nav.children[2].click();});
   $('screenshotInput').addEventListener('change',e=>{e.stopImmediatePropagation();add(Array.from(e.target.files||[]));e.target.value='';},true);
@@ -170,7 +186,7 @@
       paint();box.showModal();
     }catch(err){alert(err.message);}
   }
-  window.TJMedia={reset,add,addData,snapshot,prepare,write,sources,firstSource,sharpen,shrinkLegacy,gallery,edit,get revision(){return revision;},get busy(){return busy>0;},clearCache(){cache.clear();galleryToken++;}};
+  window.TJMedia={reset,add,addData,snapshot,prepare,write,sources,firstSource,sharpen,refreshThumbs,gallery,edit,get revision(){return revision;},get busy(){return busy>0;},clearCache(){cache.clear();galleryToken++;}};
   // Desktop markup arrives after the site loads. These cosmetic changes are
   // served with the site, so installed desktop 1.2.1 needs no replacement.
   function polishDesktop() {

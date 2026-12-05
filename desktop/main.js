@@ -133,13 +133,17 @@ function fitBounds(bounds, defaults) {
   return { width, height, x: Math.round(Math.max(area.x, Math.min(safe ? candidate.x : area.x + area.width - width, area.x + area.width - width))), y: Math.round(Math.max(area.y, Math.min(safe ? candidate.y : area.y + 30, area.y + area.height - height))) };
 }
 
+// The mini journal always opens at one size that fits every field (asset, model,
+// direction, dates, result, RR/risk, images, comment and Add Trade). Only the
+// position is remembered, so a window squeezed last time never reopens cramped.
+const MINI_SIZE = { width: 460, height: 720 }, MINI_MIN = { width: 400, height: 620 };
 function modeTarget(enabled) {
   if (enabled) {
-    if (miniBounds) return fitBounds(miniBounds, { x: NaN, y: NaN, width: 420, height: 730 });
+    if (miniBounds) return fitBounds({ x: miniBounds.x, y: miniBounds.y, width: MINI_SIZE.width, height: MINI_SIZE.height }, { x: NaN, y: NaN, width: MINI_SIZE.width, height: MINI_SIZE.height });
     // First use stays on the journal's monitor, not necessarily the primary.
     const area = screen.getDisplayMatching(win.getBounds()).workArea;
-    return fitBounds({ x: area.x + area.width - Math.min(420, area.width),
-      y: area.y + 30, width: 420, height: 730 }, { width: 420, height: 730 });
+    return fitBounds({ x: area.x + area.width - Math.min(MINI_SIZE.width, area.width),
+      y: area.y + 30, width: MINI_SIZE.width, height: MINI_SIZE.height }, { width: MINI_SIZE.width, height: MINI_SIZE.height });
   }
   if (!fullState) return widthPolicy.constrain(win.getBounds());
   if (fullState.fullscreen) return screen.getDisplayMatching(fullState.bounds).bounds;
@@ -175,7 +179,7 @@ async function setMiniMode(enabled, animate = true) {
     if (enabled) {
       if (win.isFullScreen()) win.setFullScreen(false);
       if (win.isMaximized()) win.unmaximize();
-      win.setMinimumSize(380, 480);
+      win.setMinimumSize(MINI_MIN.width, MINI_MIN.height);
       pinWindow(miniPinned);
       win.setBounds(target);
       win.setMaximizable(false);

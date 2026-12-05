@@ -73,3 +73,6 @@ body:not(.mobile-mode) .th-editable .th-pencil:hover{transform:none}
 .popup-confirm-btn,.popup-confirm-btn:hover,.popup-confirm-btn:active,.popup-confirm-btn:focus-visible{color:#000}
 .popup-confirm-btn::after{content:none;display:none}
 .popup-confirm-btn .tj-ui-icon{display:block;width:16px;height:16px;stroke:#000;opacity:1}
+#fullscreenImg{transition:opacity .16s ease}#fullscreenImg.tj-pending{opacity:0}
+#fullscreenImgOverlay.tj-loading::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.7);border-radius:50%;opacity:0;animation:tjMediaSpin .8s linear infinite,tjMediaShow 0s .35s forwards;pointer-events:none}
+@keyframes tjMediaSpin{to{transform:rotate(360deg)}}@keyframes tjMediaShow{to{opacity:1}}

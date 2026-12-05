@@ -217,7 +217,7 @@
       r: isWin ? mag : -mag, riskPercent: risk, chart: currentScreenshot, _images: window.TJMedia?TJMedia.snapshot():(currentScreenshot?[currentScreenshot]:[]), uid: owner.uid, notes: $('syterTradeNotes').value.trim() };
     applyTradeModel(record, selectedTradeModelId); pendingTrade = record;
     saving = true; form.dataset.saving = '1'; form.inert = true; $('tradeModalSubmitBtn').disabled = true;
-    status.textContent = 'Сохранение на сервер…';
+    status.textContent = ''; // quiet save: the disabled button is the only progress cue
     try {
       var ok = await remoteSaveTrade(record, null, true);
       if (user !== viewingUser || generation !== tjDataGeneration) return;
@@ -233,7 +233,7 @@
       delete form.dataset.saving;
       if (mini) { openModal(null); managedDraft = true; draftOwner = user; }
       else closeModal();
-      render(); status.textContent = 'Сделка сохранена ✓';
+      render(); status.textContent = '';
       // Same owner-only streak feedback as a save from the full journal form.
       if (typeof maybeShowStreakToast === 'function') maybeShowStreakToast();
     } catch (err) { if (user === viewingUser && generation === tjDataGeneration) { error('Не удалось сохранить сделку. Черновик оставлен для повтора.'); status.textContent = ''; } }
