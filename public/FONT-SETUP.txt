@@ -8,5 +8,5 @@ Site font setup
 - Digits use font-variant-numeric: tabular-nums (set on body and form controls) so numbers line up.
 - Characters Manrope does not contain (arrows, check marks, emoji) fall back to the system font.
 - License: SIL Open Font License 1.1, see fonts/Manrope-OFL.txt.
-- fonts/poppins-latin-*.woff2 and Poppins-OFL.txt are no longer used by the website. They stay only because
-  desktop/scripts/prepare-build-assets.ps1 embeds them into the Windows installer UI.
+- The desktop app (tray menu, title bar, offline page, install/update windows and the native
+  installer) uses the same Manrope files, so no other typeface ships anywhere.
