@@ -1737,7 +1737,7 @@
   /* ---------- trading sessions indicator (Asia / Frankfurt / London / New York) ----------
      Settings live in S.style.sess (kept per account in the prefs document, not in chart templates).
      Automatic windows store minutes relative to the original summer UTC schedule. */
-  var marketZones={frankfurt:['Europe/Berlin',120],london:['Europe/London',60],newyork:['America/New_York',-240]};
+  var marketZones={asia:['Europe/Berlin',120],frankfurt:['Europe/Berlin',120],london:['Europe/London',60],newyork:['America/New_York',-240]};
   var offsetCache=new Map();
   function sessionOffset(zone,t){
     if(zone==='UTC') return 0;
@@ -1769,7 +1769,7 @@
   function sessDef(id,name,from,to,fill){
     return { id:id, name:name, seasonal:!!marketZones[id], show:true, style:'box', from:from, to:to, label:'rgba(255,255,255,.85)', fill:fill, border:'rgba(255,255,255,.35)', bstyle:'dotted', hl:'rgba(255,255,255,.6)', hlstyle:'solid' };
   }
-  var SESS_DEF={ on:false, tz:'UTC', list:[
+  var SESS_DEF={ ver:2, on:false, tz:'UTC', list:[
     sessDef('asia','Asia',1260,360,'rgba(41,98,255,.13)'),
     sessDef('frankfurt','Frankfurt',360,420,'rgba(160,165,180,.16)'),
     sessDef('london','London',420,720,'rgba(76,175,80,.14)'),
@@ -1779,12 +1779,14 @@
     var out=cloneStyle(SESS_DEF); if(!src||typeof src!=='object') return out;
     if(typeof src.on==='boolean') out.on=src.on;
     if(SESS_TZ.some(function(z){ return z.id===src.tz; })) out.tz=src.tz;
+    var hasAsiaSeasonal=Number(src.ver)>=2;
     if(Array.isArray(src.list)) out.list.forEach(function(d,i){
       var s=src.list[i]; if(!s||typeof s!=='object') return;
       if(typeof s.show==='boolean') d.show=s.show;
       if(s.style==='box'||s.style==='solid') d.style=s.style;
       ['from','to'].forEach(function(k){ var v=s[k]; if(typeof v==='number'&&isFinite(v)) d[k]=(((Math.round(v/15)*15)%1440)+1440)%1440; });
-      d.seasonal=!!marketZones[d.id]&&(typeof s.seasonal==='boolean'?s.seasonal:(d.from===SESS_DEF.list[i].from&&d.to===SESS_DEF.list[i].to));
+      var defTime=(d.from===SESS_DEF.list[i].from&&d.to===SESS_DEF.list[i].to);
+      d.seasonal=!!marketZones[d.id]&&((d.id==='asia'&&!hasAsiaSeasonal)?defTime:(typeof s.seasonal==='boolean'?s.seasonal:defTime));
       ['label','fill','border','hl'].forEach(function(k){ if(parseColor(s[k])) d[k]=s[k]; });
       ['bstyle','hlstyle'].forEach(function(k){ if(typeof s[k]==='string'&&LINE_CODE[s[k]]!=null) d[k]=s[k]; });
     });
