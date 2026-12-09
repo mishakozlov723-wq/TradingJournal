@@ -1869,19 +1869,31 @@
     else { var date=new Date(day*864e5), m=date.getUTCMonth(); boundary=Date.UTC(date.getUTCFullYear(),tf==='3M'?Math.floor(m/3)*3+3:m+1,1)/1000; }
     return es>=boundary;
   }
+  function fvgZonesAt(a,m,z,b){
+    var out=[];
+    if(m&&z){
+      if(m.high<z.low) out.push({ first:b-1, last:b, low:m.high, high:z.low, up:true, gap:true });
+      else if(m.low>z.high) out.push({ first:b-1, last:b, low:z.high, high:m.low, up:false, gap:true });
+    }
+    if(a&&m&&z){
+      if(a.high<z.low&&m.low<=a.high&&m.high>=z.low) out.push({ first:b-2, last:b, low:a.high, high:z.low, up:true });
+      else if(a.low>z.high&&m.high>=a.low&&m.low<=z.high) out.push({ first:b-2, last:b, low:z.high, high:a.low, up:false });
+    }
+    return out;
+  }
   function fvgInstances(panel=S){
     var s=panel.sess; if(!s) return null;
     var m3=inM3(s), d=m3?s.d.m3:s.d, tf=m3?'3m':S.tf, bk=buckets(d,tf), last=bk.b2[m3?s.m3Cur:s.cur];
     if(!fvgClosed(d,bk,last,m3?s.m3Cur:s.cur,tf)) last--;
     var C=panel.fvgC;
     var cursor=m3?s.m3Cur:s.cur, sourceKey=m3?d:s.d;
-    if(!C||C.s!==s||C.tf!==tf||C.source!==sourceKey||cursor<C.cur) C=panel.fvgC={ s:s, tf:tf, source:sourceKey, cur:-1, last:1, zones:[] };
+    if(!C||C.s!==s||C.tf!==tf||C.source!==sourceKey||cursor<C.cur) C=panel.fvgC={ s:s, tf:tf, source:sourceKey, cur:-1, last:0, zones:[] };
     // Visible candles have at most 3500 intraday/hourly bars; retain their complete history.
-    var first=Math.max(2,(panel.dispFrom||0));
+    var first=Math.max(1,(panel.dispFrom||0));
     for(var b=Math.max(first,C.last+1);b<=last;b++){
-      var a=barAt(d,bk,b-2,cursor), z=barAt(d,bk,b,cursor);
-      if(a.high<z.low) C.zones.push({ first:b-2, last:b, low:a.high, high:z.low, up:true });
-      else if(a.low>z.high) C.zones.push({ first:b-2, last:b, low:z.high, high:a.low, up:false });
+      var a=b>=2?barAt(d,bk,b-2,cursor):null, m=barAt(d,bk,b-1,cursor), z=barAt(d,bk,b,cursor);
+      var found=fvgZonesAt(a,m,z,b);
+      for(var k=0;k<found.length;k++) C.zones.push(found[k]);
     }
     C.last=Math.max(C.last,last); C.cur=cursor; return C;
   }
