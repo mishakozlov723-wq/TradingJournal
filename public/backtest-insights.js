@@ -17,28 +17,53 @@
     const months=[]; if(totals.size){const ids=[...totals.keys()].sort((a,b)=>a-b); for(let i=ids[0];i<=ids.at(-1);i++) months.push({label:names[i%12],year:Math.floor(i/12),value:(totals.get(i)||0)/100});}
     return {months,depths,max};
   }
-  if(typeof module!=='undefined' && module.exports){ module.exports={calculate}; return; }
+  function layoutMonthly(months, hostWidth) {
+    const width = Math.max(270, Math.floor(Number(hostWidth) || 0));
+    const singleCap = Math.min(10, Math.max(1, Math.floor((width - 58 - 12) / 76)));
+    if (months.length <= singleCap) {
+      return { multi: false, rows: [months], width, height: 258, left: 58, right: width - 12, rowH: 258, rowGap: 16 };
+    }
+    const left = 12, right = width - 12, innerW = right - left;
+    const multiCap = Math.min(10, Math.max(2, Math.floor(innerW / 76)));
+    const rowCount = Math.max(2, Math.ceil(months.length / multiCap));
+    const base = Math.floor(months.length / rowCount), extra = months.length % rowCount, rows = [];
+    for (let i = 0, pos = 0; i < rowCount; i++) {
+      const len = base + (i < extra ? 1 : 0);
+      rows.push(months.slice(pos, pos + len));
+      pos += len;
+    }
+    return { multi: true, rows, width, height: rows.length * 258 + (rows.length - 1) * 16, left, right, rowH: 258, rowGap: 16 };
+  }
+  if(typeof module!=='undefined' && module.exports){ module.exports={calculate,layoutMonthly}; return; }
   const el=id=>document.getElementById(id), pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+'%';
   const text=(x,y,value,anchor='middle',cls='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${value}</text>`;
   const line=(x,y,w,zero)=>`<path class="bt-${zero?'zero':'grid'}" d="M${x} ${y}H${w}"/>`;
   let current, monthly=false, result, refresh, observer;
   function plot(host,month){
     if(!result.months.length){host.innerHTML='<p>Close a position in Replay to see its result here.</p>';return;}
-    const series=result.months, left=58, width=Math.max(270,host.clientWidth,month?left+series.length*76+12:0), right=width-12;
-    let body='';
+    const series=result.months;
+    let body='', width, height;
     if(month){
-      const limit=Math.max(.01, ...series.map(m=>Math.abs(m.value))), mid=112, span=78, step=(right-left)/series.length;
-      [limit,0,-limit].forEach(v=>{const y=mid-v/limit*span;body+=line(left,y,right,!v)+text(left-8,y+4,pct(v),'end');});
-      series.forEach((m,i)=>{const x=left+step*(i+.5),y=mid-m.value/limit*span,w=Math.min(36,step*.5);
-        body+=`<rect class="${m.value<0?'bt-negative':''}" x="${x-w/2}" y="${Math.min(mid,y)}" width="${w}" height="${Math.max(1,Math.abs(mid-y))}" rx="2"/>`+text(x,y+(m.value<0?16:-8),pct(m.value),'middle','bt-number')+text(x,229,m.label)+text(x,246,m.year);
+      const layout=layoutMonthly(series,host.clientWidth), {multi,rows,left,right,rowH,rowGap}=layout;
+      width=layout.width; height=layout.height;
+      const limit=Math.max(.01, ...series.map(m=>Math.abs(m.value))), innerW=right-left, maxCols=rows[0].length, step=innerW/maxCols, w=Math.min(36,step*.5);
+      rows.forEach((row,r)=>{
+        const y0=r*(rowH+rowGap), mid=y0+112, span=78;
+        if(multi){ body+=line(left,mid,right,true); }
+        else { [limit,0,-limit].forEach(v=>{const y=mid-v/limit*span;body+=line(left,y,right,!v)+text(left-8,y+4,pct(v),'end');}); }
+        const rowLeft=left+(innerW-row.length*step)/2;
+        row.forEach((m,i)=>{const x=rowLeft+step*(i+.5),y=mid-m.value/limit*span;
+          body+=`<rect class="${m.value<0?'bt-negative':''}" x="${x-w/2}" y="${Math.min(mid,y)}" width="${w}" height="${Math.max(1,Math.abs(mid-y))}" rx="2"/>`+text(x,y+(m.value<0?16:-8),pct(m.value),'middle','bt-number')+text(x,y0+229,m.label)+text(x,y0+246,m.year);
+        });
       });
     }else{
-      const top=22,bottom=144,limit=Math.abs(result.max)||1, arr=result.depths;
+      const left=58; width=Math.max(270,host.clientWidth); height=166;
+      const right=width-12, top=22, bottom=144, limit=Math.abs(result.max)||1, arr=result.depths;
       const pts=arr.map((v,i)=>`${(left+i/(arr.length-1)*(right-left)).toFixed(2)} ${(top-v/limit*(bottom-top)).toFixed(2)}`).join(' L');
       body+=line(left,top,right,true)+text(left-8,top+4,'0%','end')+line(left,bottom,right,false)+text(left-8,bottom+4,pct(-limit),'end');
       body+=`<path d="M${left} ${top} L${pts} L${right} ${top} Z" fill="currentColor" opacity=".12"/><path d="M${pts}" fill="none" stroke="currentColor" stroke-width="2"/>`;
     }
-    host.innerHTML=`<svg role="img" aria-label="${month?'Monthly closed results: '+series.map(m=>m.label+' '+m.year+' '+pct(m.value)).join(', '):'Drawdown from peak: '+pct(result.max)}" width="${width}" height="${month?258:166}">${body}</svg>`;
+    host.innerHTML=`<svg role="img" aria-label="${month?'Monthly closed results: '+series.map(m=>m.label+' '+m.year+' '+pct(m.value)).join(', '):'Drawdown from peak: '+pct(result.max)}" width="${width}" height="${height}">${body}</svg>`;
   }
   function draw(){if(monthly)plot(el('btMonthlyPlot'),true);if(el('btDrawdown').open)plot(el('btDrawdownPlot'),false);}
   function select(value){monthly=value;el('btEquityPlot').hidden=value;el('btMonthlyPlot').hidden=!value;
