@@ -18,10 +18,10 @@
     return {months,depths,max};
   }
   function layoutMonthly(months, hostWidth) {
-    const width = Math.max(270, Math.floor(Number(hostWidth) || 0));
+    const width = Math.max(270, Math.floor(Number(hostWidth) || 0)), rowH = 188, rowGap = 14;
     const singleCap = Math.min(10, Math.max(1, Math.floor((width - 58 - 12) / 76)));
     if (months.length <= singleCap) {
-      return { multi: false, rows: [months], width, height: 258, left: 58, right: width - 12, rowH: 258, rowGap: 16 };
+      return { multi: false, rows: [months], width, height: rowH, left: 58, right: width - 12, rowH, rowGap };
     }
     const left = 12, right = width - 12, innerW = right - left;
     const multiCap = Math.min(10, Math.max(2, Math.floor(innerW / 76)));
@@ -32,13 +32,30 @@
       rows.push(months.slice(pos, pos + len));
       pos += len;
     }
-    return { multi: true, rows, width, height: rows.length * 258 + (rows.length - 1) * 16, left, right, rowH: 258, rowGap: 16 };
+    return { multi: true, rows, width, height: rows.length * rowH + (rows.length - 1) * rowGap, left, right, rowH, rowGap };
   }
   if(typeof module!=='undefined' && module.exports){ module.exports={calculate,layoutMonthly}; return; }
   const el=id=>document.getElementById(id), pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+'%';
   const text=(x,y,value,anchor='middle',cls='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${value}</text>`;
   const line=(x,y,w,zero)=>`<path class="bt-${zero?'zero':'grid'}" d="M${x} ${y}H${w}"/>`;
   let current, monthly=false, result, refresh, observer;
+  function syncIndicator(animate, prevMonthly){
+    const bar=el('btViewIndicator'), from=el(prevMonthly?'btMonthlyView':'btEquityView'), to=el(monthly?'btMonthlyView':'btEquityView');
+    if(!bar||!to||to.hidden||!to.offsetWidth) return;
+    const tl=to.offsetLeft, tw=to.offsetWidth;
+    if(bar.getAnimations) bar.getAnimations().forEach(a=>a.cancel());
+    bar.style.left=tl+'px'; bar.style.width=tw+'px';
+    const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!animate||reduced||!bar.animate||!from||from===to||from.hidden||!from.offsetWidth) return;
+    const fl=from.offsetLeft, fw=from.offsetWidth, right=tl>fl;
+    const bridgeW=right?(tl+tw-fl):(fl+fw-tl);
+    const midL=right?(fl+fw*0.25):tl, midW=right?(tl+tw-midL):(fl+fw*0.75-tl);
+    bar.animate([
+      {left:fl+'px',width:fw+'px',offset:0},
+      {left:midL+'px',width:Math.min(bridgeW,midW)+'px',offset:0.42},
+      {left:tl+'px',width:tw+'px',offset:1}
+    ],{duration:340,easing:'cubic-bezier(0.22, 1, 0.36, 1)'});
+  }
   function plot(host,month){
     if(!result.months.length){host.innerHTML='<p>Close a position in Replay to see its result here.</p>';return;}
     const series=result.months;
@@ -48,12 +65,13 @@
       width=layout.width; height=layout.height;
       const limit=Math.max(.01, ...series.map(m=>Math.abs(m.value))), innerW=right-left, maxCols=rows[0].length, step=innerW/maxCols, w=Math.min(36,step*.5);
       rows.forEach((row,r)=>{
-        const y0=r*(rowH+rowGap), mid=y0+112, span=78;
+        const y0=r*(rowH+rowGap), mid=y0+114, span=52;
         if(multi){ body+=line(left,mid,right,true); }
         else { [limit,0,-limit].forEach(v=>{const y=mid-v/limit*span;body+=line(left,y,right,!v)+text(left-8,y+4,pct(v),'end');}); }
         const rowLeft=left+(innerW-row.length*step)/2;
         row.forEach((m,i)=>{const x=rowLeft+step*(i+.5),y=mid-m.value/limit*span;
-          body+=`<rect class="${m.value<0?'bt-negative':''}" x="${x-w/2}" y="${Math.min(mid,y)}" width="${w}" height="${Math.max(1,Math.abs(mid-y))}" rx="2"/>`+text(x,y+(m.value<0?16:-8),pct(m.value),'middle','bt-number')+text(x,y0+229,m.label)+text(x,y0+246,m.year);
+          body+=text(x,y0+16,m.label,'middle','bt-month-label')+text(x,y0+30,m.year,'middle','bt-year-label');
+          body+=`<rect class="${m.value<0?'bt-negative':''}" x="${x-w/2}" y="${Math.min(mid,y)}" width="${w}" height="${Math.max(1,Math.abs(mid-y))}" rx="2"/>`+text(x,y+(m.value<0?15:-7),pct(m.value),'middle','bt-number');
         });
       });
     }else{
@@ -65,18 +83,20 @@
     }
     host.innerHTML=`<svg role="img" aria-label="${month?'Monthly closed results: '+series.map(m=>m.label+' '+m.year+' '+pct(m.value)).join(', '):'Drawdown from peak: '+pct(result.max)}" width="${width}" height="${height}">${body}</svg>`;
   }
-  function draw(){if(monthly)plot(el('btMonthlyPlot'),true);if(el('btDrawdown').open)plot(el('btDrawdownPlot'),false);}
-  function select(value){monthly=value;el('btEquityPlot').hidden=value;el('btMonthlyPlot').hidden=!value;
+  function draw(){syncIndicator(false,monthly);if(monthly)plot(el('btMonthlyPlot'),true);if(el('btDrawdown').open)plot(el('btDrawdownPlot'),false);}
+  function select(value,animate){const prev=monthly;monthly=value;el('btEquityPlot').hidden=value;el('btMonthlyPlot').hidden=!value;
     for(const [id,on] of [['btEquityView',!value],['btMonthlyView',value]]){el(id).classList.toggle('is-on',on);el(id).setAttribute('aria-pressed',String(on));}
-    draw();if(!value && refresh)refresh();
+    if(animate)syncIndicator(true,prev);else requestAnimationFrame(()=>syncIndicator(false,monthly));
+    if(monthly)plot(el('btMonthlyPlot'),true);if(el('btDrawdown').open)plot(el('btDrawdownPlot'),false);
+    if(!value && refresh)refresh();
   }
   window.BacktestInsights={update(bt,trades,onEquity){
     const replay=bt.source==='replay', reset=current!==bt.id;current=bt.id;refresh=onEquity;
     el('btMonthlyView').hidden=!replay;el('btDrawdown').hidden=!replay;
     result=calculate(replay?trades:[]);if(reset){el('btDrawdown').open=false;monthly=false;}
     el('btDrawdownMax').textContent=result.months.length?'Max '+pct(result.max):'—';
-    el('btEquityView').onclick=()=>select(false);el('btMonthlyView').onclick=()=>select(true);el('btDrawdown').ontoggle=draw;
+    el('btEquityView').onclick=()=>select(false,true);el('btMonthlyView').onclick=()=>select(true,true);el('btDrawdown').ontoggle=draw;
     if(!observer && window.ResizeObserver){observer=new ResizeObserver(draw);observer.observe(el('backtestPreviewCard'));}
-    if(reset||!replay){const cb=refresh;refresh=null;select(false);refresh=cb;}else draw();
+    if(reset||!replay){const cb=refresh;refresh=null;select(false,false);refresh=cb;}else{draw();requestAnimationFrame(()=>syncIndicator(false,monthly));}
   }};
 })();

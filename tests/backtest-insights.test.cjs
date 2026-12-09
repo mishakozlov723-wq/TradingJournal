@@ -12,14 +12,14 @@ test('monthly layout keeps single row up to 10 months and splits evenly without 
  assert.deepEqual(single.rows.map(r=>r.length),[10]);
  assert.equal(single.left,58);
  assert.equal(single.width,900);
- assert.equal(single.height,258);
+ assert.equal(single.height,188);
 
  const even16=layoutMonthly(mk(16),900);
  assert.equal(even16.multi,true);
  assert.deepEqual(even16.rows.map(r=>r.length),[8,8]);
  assert.equal(even16.left,12);
  assert.equal(even16.width,900);
- assert.equal(even16.height,258*2+16);
+ assert.equal(even16.height,188*2+14);
 
  const odd15=layoutMonthly(mk(15),900);
  assert.equal(odd15.multi,true);
