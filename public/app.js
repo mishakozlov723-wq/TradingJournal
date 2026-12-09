@@ -2731,7 +2731,7 @@
       if (totalRRSubEl) totalRRSubEl.textContent = s.total + (s.total === 1 ? ' trade' : ' trades');
       document.getElementById('backtestWinRate').textContent = s.winRate.toFixed(1) + '%';
       var winRateSubEl = document.getElementById('backtestWinRateSub');
-      if (winRateSubEl) winRateSubEl.textContent = s.wins + 'W / ' + s.losses + 'L';
+      if (winRateSubEl) winRateSubEl.textContent = s.wins + 'W / ' + s.losses + 'L' + (s.breakevens ? (' / ' + s.breakevens + 'BE') : '');
       document.getElementById('backtestAvgWinRR').textContent = s.wins ? fmtR(s.avgWinningRR) : '0.0R';
       var winningEl = document.getElementById('backtestWinningTrades'); if (winningEl) winningEl.textContent = s.wins;
       var losingEl = document.getElementById('backtestLosingTrades'); if (losingEl) losingEl.textContent = s.losses;
@@ -2951,17 +2951,34 @@
     if(invalid.length&&typeof tjNotice==='function')tjNotice('stats','warn','Некоторые сделки выходят за поддерживаемый числовой диапазон и не учитываются в статистике. Сохранённые данные не удалены — экспортируйте и исправьте эти сделки.');
     var sorted = sortedAsc(arr.filter(function(t){return invalid.indexOf(t)<0;}));
     var total = sorted.length;
-    var wins = sorted.filter(function(t) { return Number(t.r) > 0; });
-    var losses = sorted.filter(function(t) { return Number(t.r) < 0; });
+    var isBacktest = total > 0 && sorted.every(function(t) { return !!t.backtestId; });
+    var wins, losses, breakevens, winRate;
+    if (isBacktest) {
+      // Backtest Space: (-0.2R, +0.5R) is breakeven and excluded from Win Rate, Avg Winning Trade, and streaks.
+      wins = sorted.filter(function(t) { return Number(t.r) >= 0.5; });
+      losses = sorted.filter(function(t) { return Number(t.r) <= -0.2; });
+      breakevens = total - wins.length - losses.length;
+      var decided = wins.length + losses.length;
+      winRate = decided ? (wins.length / decided) * 100 : 0;
+    } else {
+      wins = sorted.filter(function(t) { return Number(t.r) > 0; });
+      losses = sorted.filter(function(t) { return Number(t.r) < 0; });
+      breakevens = total - wins.length - losses.length;
+      winRate = total ? (wins.length / total) * 100 : 0;
+    }
     var totalRR = sorted.reduce(function(s, t) { return s + (Number(t.r) || 0); }, 0);
     var totalPercent = sorted.reduce(function(s, t) { return s + tradeGainPercent(t); }, 0);
-    var winRate = total ? (wins.length / total) * 100 : 0;
     var avgWinningRR = wins.length ? wins.reduce(function(s, t) { return s + (Number(t.r) || 0); }, 0) / wins.length : 0;
     var avgWinningPercent = wins.length ? wins.reduce(function(s, t) { return s + tradeGainPercent(t); }, 0) / wins.length : 0;
 
     var maxWinStreak = 0, maxLoseStreak = 0, curWin = 0, curLose = 0;
     sorted.forEach(function(t) {
-      if (Number(t.r) > 0) { curWin++; curLose = 0; } else if (Number(t.r) < 0) { curLose++; curWin = 0; } else { curWin = 0; curLose = 0; }
+      var r = Number(t.r);
+      if (isBacktest) {
+        if (r >= 0.5) { curWin++; curLose = 0; } else if (r <= -0.2) { curLose++; curWin = 0; }
+      } else {
+        if (r > 0) { curWin++; curLose = 0; } else if (r < 0) { curLose++; curWin = 0; } else { curWin = 0; curLose = 0; }
+      }
       maxWinStreak = Math.max(maxWinStreak, curWin);
       maxLoseStreak = Math.max(maxLoseStreak, curLose);
     });
@@ -2987,7 +3004,7 @@
     });
 
     return {
-      total: total, wins: wins.length, losses: losses.length, totalRR: totalRR, totalPercent: totalPercent,
+      total: total, wins: wins.length, losses: losses.length, breakevens: breakevens, totalRR: totalRR, totalPercent: totalPercent,
       winRate: winRate, avgWinningRR: avgWinningRR, avgWinningPercent: avgWinningPercent, maxWinStreak: maxWinStreak,
       maxLoseStreak: maxLoseStreak, avgTradesPerMonth: avgTradesPerMonth,
       avgRRPerMonth: avgRRPerMonth, avgPercentPerMonth: avgPercentPerMonth,

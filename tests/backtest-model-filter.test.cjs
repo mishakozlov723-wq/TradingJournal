@@ -59,3 +59,22 @@ test('Replay bridge persists model ID/name on a closed trade and retains risk an
  const rec=c.window.TJReplayBridge.addTrade('bt1',{modelId:'a',r:2,riskPercent:.5,openDT:'2026-01-02T12:00',closeDT:'2026-01-02T13:00'});
  assert.equal(rec.modelId,'a');assert.equal(rec.modelName,'H4FVG');assert.equal(saved[0].obj.modelId,'a');assert.equal(saved[0].obj.riskPercent,.5);assert.equal(c.backtests[0].rrText,'+2');
 });
+test('Backtest Space treats (-0.2R, +0.5R) as breakeven (excluded from win rate, avg win, streaks) while journal keeps >0/<0',()=>{
+ const c=fixture();
+ const mk=(r,i,bt)=>({id:'e'+i,r,riskPercent:1,openDT:'2026-01-'+String(i+1).padStart(2,'0')+'T12:00',closeDT:'2026-01-'+String(i+1).padStart(2,'0')+'T13:00',...(bt?{backtestId:'bt1'}:{})});
+ const seq=[3,0.2,0.49,0.5,-0.1,-0.19,0,-0.2,-1];
+ const btStats=c.computeStats(seq.map((r,i)=>mk(r,i,true)));
+ assert.equal(btStats.total,9);
+ assert.equal(btStats.wins,2);
+ assert.equal(btStats.losses,2);
+ assert.equal(btStats.breakevens,5);
+ assert.equal(btStats.winRate,50);
+ assert.equal(btStats.avgWinningRR,1.75);
+ assert.equal(btStats.maxWinStreak,2);
+ assert.equal(btStats.maxLoseStreak,2);
+ assert.ok(Math.abs(btStats.totalRR-2.7)<1e-9);
+ const jStats=c.computeStats(seq.map((r,i)=>mk(r,i,false)));
+ assert.equal(jStats.wins,4);
+ assert.equal(jStats.losses,4);
+ assert.equal(jStats.breakevens,1);
+});
