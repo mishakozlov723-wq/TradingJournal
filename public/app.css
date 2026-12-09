@@ -4883,8 +4883,14 @@ body.mobile-mode .notes-cover-crop-modal:is(.sheet-dragging,.sheet-settling) { a
 
 /* Closed-trade insights */
 .bt-dd { border-top:1px solid var(--cardBorder); margin-top:16px; }
-.bt-dd summary { cursor:pointer; padding:16px 0; color:var(--textMain); font-weight:600; }
-.bt-dd summary span { float:right; color:var(--textMuted); }
+.bt-dd summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; padding:16px 0; color:var(--textMain); font-weight:600; user-select:none; }
+.bt-dd summary::-webkit-details-marker { display:none; }
+.bt-dd summary::marker { content:""; }
+.bt-dd-title { display:inline-flex; align-items:center; gap:8px; }
+.bt-dd-chevron { width:15px; height:15px; color:var(--textMuted); flex:0 0 auto; transition:transform .24s cubic-bezier(.22,1,.36,1),color .2s ease; }
+.bt-dd summary:hover .bt-dd-chevron { color:var(--textMain); }
+.bt-dd[open] .bt-dd-chevron { transform:rotate(180deg); color:var(--textMain); }
+.bt-dd summary > span:last-child { color:var(--textMuted); }
 .bt-insight-plot { min-width:0; overflow-x:auto; color:var(--textMuted); font-variant-numeric:tabular-nums; }
 .bt-insight-plot p { padding:24px; text-align:center; }
 .bt-insight-plot svg { display:block; }

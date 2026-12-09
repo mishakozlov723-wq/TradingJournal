@@ -38,11 +38,12 @@
   const el=id=>document.getElementById(id), pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+'%';
   const text=(x,y,value,anchor='middle',cls='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${value}</text>`;
   const line=(x,y,w,zero)=>`<path class="bt-${zero?'zero':'grid'}" d="M${x} ${y}H${w}"/>`;
-  let current, monthly=false, result, refresh, observer;
+  let current, monthly=false, result, refresh, observer, lastMonthlyW=0, lastDrawdownW=0, lastCardW=0;
   function syncIndicator(animate, prevMonthly){
     const bar=el('btViewIndicator'), from=el(prevMonthly?'btMonthlyView':'btEquityView'), to=el(monthly?'btMonthlyView':'btEquityView');
     if(!bar||!to||to.hidden||!to.offsetWidth) return;
     const tl=to.offsetLeft, tw=to.offsetWidth;
+    if(!animate && bar.getAnimations && bar.getAnimations().some(a=>a.playState==='running')) return;
     if(bar.getAnimations) bar.getAnimations().forEach(a=>a.cancel());
     bar.style.left=tl+'px'; bar.style.width=tw+'px';
     const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,6 +62,7 @@
     const series=result.months;
     let body='', width, height;
     if(month){
+      lastMonthlyW=host.clientWidth;
       const layout=layoutMonthly(series,host.clientWidth), {multi,rows,left,right,rowH,rowGap}=layout;
       width=layout.width; height=layout.height;
       const limit=Math.max(.01, ...series.map(m=>Math.abs(m.value))), innerW=right-left, maxCols=rows[0].length, step=innerW/maxCols, w=Math.min(36,step*.5);
@@ -75,6 +77,7 @@
         });
       });
     }else{
+      lastDrawdownW=host.clientWidth;
       const left=58; width=Math.max(270,host.clientWidth); height=166;
       const right=width-12, top=22, bottom=144, limit=Math.abs(result.max)||1, arr=result.depths;
       const pts=arr.map((v,i)=>`${(left+i/(arr.length-1)*(right-left)).toFixed(2)} ${(top-v/limit*(bottom-top)).toFixed(2)}`).join(' L');
@@ -83,11 +86,20 @@
     }
     host.innerHTML=`<svg role="img" aria-label="${month?'Monthly closed results: '+series.map(m=>m.label+' '+m.year+' '+pct(m.value)).join(', '):'Drawdown from peak: '+pct(result.max)}" width="${width}" height="${height}">${body}</svg>`;
   }
-  function draw(){syncIndicator(false,monthly);if(monthly)plot(el('btMonthlyPlot'),true);if(el('btDrawdown').open)plot(el('btDrawdownPlot'),false);}
-  function select(value,animate){const prev=monthly;monthly=value;el('btEquityPlot').hidden=value;el('btMonthlyPlot').hidden=!value;
+  function drawMonthly(){if(monthly)plot(el('btMonthlyPlot'),true);}
+  function drawDrawdown(){if(el('btDrawdown').open)plot(el('btDrawdownPlot'),false);}
+  function onResize(){
+    const card=el('backtestPreviewCard'), cw=card?card.clientWidth:0;
+    if(cw===lastCardW) return;
+    lastCardW=cw;
+    syncIndicator(false,monthly);
+    if(monthly && el('btMonthlyPlot').clientWidth!==lastMonthlyW) plot(el('btMonthlyPlot'),true);
+    if(el('btDrawdown').open && el('btDrawdownPlot').clientWidth!==lastDrawdownW) plot(el('btDrawdownPlot'),false);
+  }
+  function select(value,animate){if(animate&&value===monthly)return;const prev=monthly;monthly=value;el('btEquityPlot').hidden=value;el('btMonthlyPlot').hidden=!value;
     for(const [id,on] of [['btEquityView',!value],['btMonthlyView',value]]){el(id).classList.toggle('is-on',on);el(id).setAttribute('aria-pressed',String(on));}
     if(animate)syncIndicator(true,prev);else requestAnimationFrame(()=>syncIndicator(false,monthly));
-    if(monthly)plot(el('btMonthlyPlot'),true);if(el('btDrawdown').open)plot(el('btDrawdownPlot'),false);
+    if(monthly)plot(el('btMonthlyPlot'),true);
     if(!value && refresh)refresh();
   }
   window.BacktestInsights={update(bt,trades,onEquity){
@@ -95,8 +107,8 @@
     el('btMonthlyView').hidden=!replay;el('btDrawdown').hidden=!replay;
     result=calculate(replay?trades:[]);if(reset){el('btDrawdown').open=false;monthly=false;}
     el('btDrawdownMax').textContent=result.months.length?'Max '+pct(result.max):'—';
-    el('btEquityView').onclick=()=>select(false,true);el('btMonthlyView').onclick=()=>select(true,true);el('btDrawdown').ontoggle=draw;
-    if(!observer && window.ResizeObserver){observer=new ResizeObserver(draw);observer.observe(el('backtestPreviewCard'));}
-    if(reset||!replay){const cb=refresh;refresh=null;select(false,false);refresh=cb;}else{draw();requestAnimationFrame(()=>syncIndicator(false,monthly));}
+    el('btEquityView').onclick=()=>select(false,true);el('btMonthlyView').onclick=()=>select(true,true);el('btDrawdown').ontoggle=drawDrawdown;
+    if(!observer && window.ResizeObserver){const card=el('backtestPreviewCard');lastCardW=card?card.clientWidth:0;observer=new ResizeObserver(onResize);if(card)observer.observe(card);}
+    if(reset||!replay){const cb=refresh;refresh=null;select(false,false);refresh=cb;}else{drawMonthly();drawDrawdown();requestAnimationFrame(()=>syncIndicator(false,monthly));}
   }};
 })();
